@@ -1,6 +1,6 @@
 # Multimodal Models - Interview Questions
 
-43 questions: 10 basic, 16 intermediate, 17 advanced.
+44 questions: 10 basic, 17 intermediate, 17 advanced.
 
 > **On the diagrams: drawing is optional.** Some answers include a small sketch you could
 > reproduce on a whiteboard or in a shared doc. You never have to draw anything to score well,
@@ -694,9 +694,46 @@ Two wiring patterns. VLM-as-orchestrator: it chooses which tool to call and read
 
 </details>
 
+### 27. A user asks a question about a two-hour video. Would you sample frames uniformly, or let the model choose what to watch? Compare the cost and the failure modes.
+
+<details><summary><b>Answer</b></summary>
+
+Uniform sampling is the right baseline for short clips and "what is this about?" questions. For a specific question about a long video it is wasteful and unreliable at once: most frames are irrelevant, and the two seconds that matter may fall between samples.
+
+**The arithmetic.** Two hours is 7,200 seconds. At 1 frame per second and 70 tokens a frame, that is about 504,000 tokens before audio, for every question. At one frame every ten seconds it is 50,000 tokens, and any event shorter than ten seconds can vanish.
+
+**Let the model look.** Give it a tool that returns frames or audio for a time range at a chosen rate. It starts with a coarse pass, then zooms in where it needs to. Providers have started to ship this as a built-in: OpenAI added a video-reading tool with GPT-6.3 Astra in December 2026, which lets the model pick segments and go back for denser frames or sound.
+
+A sensible pipeline:
+
+1. **Index once, cheaply.** Transcribe with timestamps, detect scene changes, caption one frame per scene. Reuse it for every later question.
+2. **Find candidates** by searching the transcript and captions.
+3. **Inspect** only those ranges at a higher frame rate, with audio where it matters.
+4. **Answer with timestamps,** so the user can jump to the evidence.
+
+**Failure modes compared:**
+
+| | Uniform sampling | Model-directed |
+|---|---|---|
+| Misses | Brief events between samples | Events the index never hinted at |
+| Cost | High and predictable | Low on average, with a long tail |
+| Latency | One large call | Several sequential calls |
+| Counting ("how many times...") | Poor | Poor, and it may stop early |
+| Absence ("did X ever happen?") | Weak | Weaker, since it looked at only part |
+
+The last two rows matter most. Directed search is good at finding something and bad at proving nothing was there. For counting or absence, scan the whole video with a small detector or classifier and let the model check the hits.
+
+**Controls:** cap the number of inspections and total frames, and have the answer say how much was examined. "I found no safety briefing in the 40 minutes I checked" is honest. "There is no safety briefing" is not.
+
+**Evaluate** by question type, with the correct time range labelled. Measure whether the right range was inspected separately from whether the answer was right, so you can tell a search failure from a perception failure.
+
+**Follow-ups:** How would this change for live video? The key evidence is a sound with nothing on screen: does your index find it? How would you cache work between two users asking about the same video?
+
+</details>
+
 ## Advanced
 
-### 27. Design multimodal RAG over 50k PDFs full of tables, charts, and diagrams. Where does ColPali-style retrieval fit?
+### 28. Design multimodal RAG over 50k PDFs full of tables, charts, and diagrams. Where does ColPali-style retrieval fit?
 
 <details><summary><b>Answer</b></summary>
 
@@ -726,7 +763,7 @@ flowchart TD
 
 </details>
 
-### 28. How do you evaluate multimodal systems - understanding and generation?
+### 29. How do you evaluate multimodal systems - understanding and generation?
 
 <details><summary><b>Answer</b></summary>
 
@@ -740,7 +777,7 @@ For products, the benchmark that matters is one you build: for document AI, **pe
 
 </details>
 
-### 29. Compare projector/adapter designs - MLP vs resampler vs cross-attention. How does the choice interact with the training recipe?
+### 30. Compare projector/adapter designs - MLP vs resampler vs cross-attention. How does the choice interact with the training recipe?
 
 <details><summary><b>Answer</b></summary>
 
@@ -756,7 +793,7 @@ Interaction with training: MLP projectors enable the cheap staged recipe - stage
 
 </details>
 
-### 30. You need to process 10M document pages per month. VLM or traditional OCR? Do the math.
+### 31. You need to process 10M document pages per month. VLM or traditional OCR? Do the math.
 
 <details><summary><b>Answer</b></summary>
 
@@ -774,7 +811,7 @@ My actual recommendation is a **cascade**: document classifier up front; templat
 
 </details>
 
-### 31. How does modern TTS work, and what makes speech generation hard in a real-time product?
+### 32. How does modern TTS work, and what makes speech generation hard in a real-time product?
 
 <details><summary><b>Answer</b></summary>
 
@@ -794,7 +831,7 @@ What's actually hard:
 
 </details>
 
-### 32. Adapter-based VLMs vs natively multimodal (early-fusion) models - what's the real tradeoff?
+### 33. Adapter-based VLMs vs natively multimodal (early-fusion) models - what's the real tradeoff?
 
 <details><summary><b>Answer</b></summary>
 
@@ -810,7 +847,7 @@ The honest 2026 summary: frontier labs converged on native multimodality because
 
 </details>
 
-### 33. You're shipping an image-generation feature. Walk me through the safety design: NSFW filtering, deepfakes, and provenance.
+### 34. You're shipping an image-generation feature. Walk me through the safety design: NSFW filtering, deepfakes, and provenance.
 
 <details><summary><b>Answer</b></summary>
 
@@ -826,7 +863,7 @@ Operationally: red-team continuously (jailbreaks evolve weekly), log for abuse-p
 
 </details>
 
-### 34. Your VLM extracts invoice fields at ~91% per-field accuracy. The customer needs 99% and you cannot fine-tune the model. What do you do?
+### 35. Your VLM extracts invoice fields at ~91% per-field accuracy. The customer needs 99% and you cannot fine-tune the model. What do you do?
 
 <details><summary><b>Answer</b></summary>
 
@@ -848,7 +885,7 @@ Start by being honest: you almost certainly do not reach 99% fully automatic. Th
 
 </details>
 
-### 35. Does test-time compute help on visual tasks? Where does it help, where does it not, and how would you actually use it?
+### 36. Does test-time compute help on visual tasks? Where does it help, where does it not, and how would you actually use it?
 
 <details><summary><b>Answer</b></summary>
 
@@ -882,7 +919,7 @@ flowchart TD
 
 </details>
 
-### 36. You need one embedding space for your own domain: product photos, spec sheets as PDFs, and text queries. Off-the-shelf CLIP is not good enough. How do you build it?
+### 37. You need one embedding space for your own domain: product photos, spec sheets as PDFs, and text queries. Off-the-shelf CLIP is not good enough. How do you build it?
 
 <details><summary><b>Answer</b></summary>
 
@@ -910,7 +947,7 @@ Ship criteria: an offline Recall@k gate, then an online A/B. Offline gains frequ
 
 </details>
 
-### 37. You are self-hosting a VLM for a document pipeline and throughput is a third of what you projected from the LLM's specs. Why, and what do you do?
+### 38. You are self-hosting a VLM for a document pipeline and throughput is a third of what you projected from the LLM's specs. Why, and what do you do?
 
 <details><summary><b>Answer</b></summary>
 
@@ -944,7 +981,7 @@ flowchart LR
 
 </details>
 
-### 38. How do text-to-video models like Veo or Sora work, and why is video generation so much more expensive than image generation?
+### 39. How do text-to-video models like Veo or Sora work, and why is video generation so much more expensive than image generation?
 
 <details><summary><b>Answer</b></summary>
 
@@ -978,7 +1015,7 @@ flowchart LR
 
 </details>
 
-### 39. What is a vision-language-action (VLA) model, and how do you turn a VLM into a robot policy that runs at control frequency?
+### 40. What is a vision-language-action (VLA) model, and how do you turn a VLM into a robot policy that runs at control frequency?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1009,7 +1046,7 @@ flowchart LR
 
 </details>
 
-### 40. How does a full-duplex speech model listen and talk at the same time, and when would you choose one over a turn-based voice pipeline?
+### 41. How does a full-duplex speech model listen and talk at the same time, and when would you choose one over a turn-based voice pipeline?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1042,7 +1079,7 @@ flowchart LR
 
 </details>
 
-### 41. One speech model has to produce five output conventions from the same audio: normalised native script, verbatim, code-mixed, transliterated, and translated to English. How would you train and evaluate it across 22 Indian languages?
+### 42. One speech model has to produce five output conventions from the same audio: normalised native script, verbatim, code-mixed, transliterated, and translated to English. How would you train and evaluate it across 22 Indian languages?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1086,7 +1123,7 @@ flowchart LR
 
 </details>
 
-### 42. Design file upload for a chat assistant. A user drops a 500-page PDF, a 20-minute video and a spreadsheet into one conversation. How does each one get into the model's context, and what do you do when it does not fit?
+### 43. Design file upload for a chat assistant. A user drops a 500-page PDF, a 20-minute video and a spreadsheet into one conversation. How does each one get into the model's context, and what do you do when it does not fit?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1149,11 +1186,11 @@ flowchart LR
 
 </details>
 
-### 43. From 2 December 2026 the EU AI Act, as amended by the AI Omnibus, prohibits AI systems that generate non-consensual intimate deepfakes or CSAM. You run a general-purpose image and video generator. What would you need to show to be confident you are not a prohibited system?
+### 44. Since 2 December 2026 the EU AI Act, as amended by the AI Omnibus, prohibits AI systems that generate non-consensual intimate deepfakes or CSAM. You run a general-purpose image and video generator. What would you need to show to be confident you are not a prohibited system?
 
 <details><summary><b>Answer</b></summary>
 
-Frame it correctly first. The AI Omnibus (Regulation (EU) 2026/1744, in force since 27 July 2026) adds this prohibition from 2 December 2026, alongside the Article 50 marking duties that already apply. Interpreting the exact legal test is for counsel. The engineering job is to produce evidence that your system is not able, in practice, to be used this way, and that the controls are effective and measured, not just present. A layered filter you have never measured is not evidence.
+Frame it correctly first. The AI Omnibus (Regulation (EU) 2026/1744, in force since 27 July 2026) added this prohibition from 2 December 2026, alongside the Article 50 marking duties. Interpreting the exact legal test is for counsel. The engineering job is to produce evidence that your system is not able, in practice, to be used this way, and that the controls are effective and measured, not just present. A layered filter you have never measured is not evidence.
 
 **The evidence I would assemble:**
 

@@ -1,6 +1,6 @@
 # Evals & Observability - Interview Questions
 
-61 questions: 14 basic, 26 intermediate, 21 advanced.
+63 questions: 14 basic, 26 intermediate, 23 advanced.
 
 > **On the diagrams: drawing is optional.** Some answers include a small sketch you could
 > reproduce on a whiteboard or in a shared doc. You never have to draw anything to score well,
@@ -333,7 +333,7 @@ They are a standardised vocabulary for describing LLM operations in traces: agre
 
 Why care: it decouples instrumentation from backend. If your app emits standard OTel spans, you can point them at Langfuse, Phoenix, Datadog, Honeycomb or your own collector without touching application code. The alternative is a vendor SDK threaded through every call site, which quietly becomes the reason you cannot leave that vendor. It also means LLM spans sit in the same trace as your HTTP and database spans, so you can see that the 4 second p95 was 300ms of model and 3.7s of your own retrieval code. Many frameworks now emit compliant spans natively or through an instrumentation package, so you often get this close to free.
 
-Two caveats worth raising. First, as of late 2026 the gen_ai.* conventions are still at Development stability (what OTel used to call experimental), not Stable, and the work has moved into its own repository (open-telemetry/semantic-conventions-genai), which had no tagged release as of early November 2026 and was still changing emitted names. In November 2026 it folded invoke_workflow into invoke_agent, dropped gen_ai.workflow.name and deprecated the gen_ai.retrieval.client span. Attribute names and span shapes can change without a deprecation window. Pin your instrumentation version, read the changelog on upgrade, and expect churn rather than treating the names as settled.
+Two caveats worth raising. First, as of late 2026 the gen_ai.* conventions are still at Development stability (what OTel used to call experimental), not Stable, and the work has moved into its own repository (open-telemetry/semantic-conventions-genai), which cut its first standalone release, v0.1.0, on 21 November 2026. That release breaks emitted names: it folds invoke_workflow into invoke_agent, replaces gen_ai.workflow.name with gen_ai.agent.name, splits gen_ai.client.token.usage into separate input and output token metrics, renames the cache_creation attribute to cache_write, and deprecates the gen_ai.retrieval.client span. Attribute names and span shapes can change without a deprecation window. Pin your instrumentation version, read the changelog on upgrade, and expect churn rather than treating the names as settled.
 
 Second, and more important in interviews: the conventions cover mechanics, not quality. Tokens, models, parameters, latency, finish reasons. There is no standard for "was this answer correct" or "did this violate policy". Eval scores and safety verdicts are your own custom attributes layered on top. OTel gives you the skeleton and portability; the judgement is still yours to build.
 
@@ -1592,7 +1592,7 @@ One trace across three parties only exists if trace context crosses every bounda
 
 **Treat inbound and outbound context as a trust boundary.** Baggage travels to third parties, so never put user IDs, emails or tenant names in it, and strip it at egress to anything you do not run. Inbound `tracestate` and baggage from a vendor are untrusted input: do not let them drive sampling decisions or land unvalidated in log fields.
 
-**What the conventions give you, and what they do not.** They give you shared names for model calls, tool executions, agent invocations and now A2A and MCP spans, so one backend can render the whole tree. They are still at Development status, and the dedicated repository had no tagged release as of early November 2026. In the first week of November alone it folded `invoke_workflow` into `invoke_agent` and deprecated the `gen_ai.retrieval.client` span, which silently breaks any dashboard keyed on those names. Pin the instrumentation version, and map emitted names to your own stable internal names in the collector, so a convention change is one config edit rather than every dashboard.
+**What the conventions give you, and what they do not.** They give you shared names for model calls, tool executions, agent invocations and now A2A and MCP spans, so one backend can render the whole tree. They are still at Development status, and the dedicated repository cut its first standalone release, v0.1.0, only on 21 November 2026. It folded `invoke_workflow` into `invoke_agent`, replaced the `gen_ai.client.token.usage` histogram with separate input and output token metrics, and deprecated the `gen_ai.retrieval.client` span, which silently breaks any dashboard keyed on those names. Pin the instrumentation version, and map emitted names to your own stable internal names in the collector, so a convention change is one config edit rather than every dashboard.
 
 **Worth sketching.** Optional, but drawing the two carriers side by side shows why the MCP context lives in the message and the A2A context lives in the headers.
 
@@ -1707,5 +1707,56 @@ Each dimension gets its own verdict with the evidence attached, so a human can a
 Two traps. Permissions: the verifier must see what the asker could see, not an admin view, or it will mark answers wrong that are right for that user. And optimisation: once this verifier becomes a reward signal or a ship gate, the agent will be pushed toward whatever the verifier cannot check, so keep a held-out human-graded slice it never trains or tunes against.
 
 **Follow-ups:** The verifier and the agent agree and are both wrong on 15% of the human-labelled failures: what do you change first? How would you set the tool-call budget per item without hurting recall on hard cases? What changes if you use this verifier as the reward for RL fine-tuning?
+
+</details>
+
+### 62. You rewrote your LLM serving layer in another language and 98% of the ported tests pass. How do you know it behaves the same as the old one?
+
+<details><summary><b>Answer</b></summary>
+
+You do not, yet. Tests cover the cases someone thought of. Production sends combinations nobody did. Anthropic described exactly this in November 2026 when moving its Messages API to Rust: the new version passed about 98% of its tests in April, yet only about a quarter of production inputs produced matching output. The rate then fell to 6.5% in early May before reaching 99.6% by August.
+
+**Why tests mislead here.** An API with twenty on-off options has over a million combinations. And if the port was produced quickly, the tests were probably ported too, sometimes with weaker assertions. The same write-up found more than 100 weakened assertions. So audit the tests first: compare assertions between old and new, and confirm that a deliberately broken build fails.
+
+**Then compare on real traffic.**
+
+1. **Remove the randomness.** You cannot diff two sampled generations. Call the model once, record its raw output, and feed that same output through both the old and new code. Any difference is now yours.
+2. **Shadow, never serve.** The new path runs on a copy, and its result is compared and discarded. Block side effects such as billing, tool execution and cache writes.
+3. **Record the shape of a difference, not the text.** Log which stage diverged, which block, the first differing byte and the lengths. It is enough to debug and keeps customer content out of the logs.
+4. **Cluster and rank.** Ten thousand mismatches are usually a few dozen causes. Fix by volume, but review rare clusters for severity, because a billing or safety difference at 0.01% still matters.
+5. **Decide what equal means.** Exact bytes for response bodies, event order for streams, the same error codes and the same usage counts. Keep a written allowlist of intended differences, each with an owner.
+
+**Gate the rollout** on match rate by feature slice, not the global number. A global 99.6% can hide one feature at 40%. Then move traffic in steps with a fast way back, and compare latency, memory and error rates as you go.
+
+**The wider point** is that when code is cheap to produce, proving it right becomes the bottleneck. Budget for the comparison rig first. It is also what makes it safe to accept a large number of small automated fixes.
+
+**Follow-ups:** Which failures would this rig never catch? How do you compare streaming responses that arrive in different chunk sizes? The old system has a bug that customers depend on: do you port it?
+
+</details>
+
+### 63. An offline analysis says a perfect model router would beat your best single model by 18 points. Why is that number probably inflated, and how do you estimate the real ceiling?
+
+<details><summary><b>Answer</b></summary>
+
+Because the oracle in that analysis is usually picking winners after seeing the results. If you run each model once per task and take the best outcome, you are collecting lucky runs as well as real strengths. With several models and noisy agents, some model will pass almost any task by chance, and the oracle takes credit for it.
+
+**A simple example.** Take two identical models that each pass any task half the time, independently. The oracle scores 75%, a gain of 25 points. No router can capture any of it, because there is nothing to route on.
+
+Perplexity published a measured version in December 2026, across 398 tasks, 8 models and 8 runs each. The single-run oracle scored 78.2%. When the same choices were tried on fresh runs they scored 57.9%, below the best single model at 60.5%. A cross-fitted oracle put the real gain at 8.6 points, against 17.7 for the naive version.
+
+**How to estimate it properly:**
+
+1. **Repeat runs.** Several runs per task per model, so you estimate a pass rate instead of observing a coin flip.
+2. **Split selection from scoring.** Choose the best model per task on some runs, and score that choice on held-out runs. Rotate and average.
+3. **Compare with the best single model,** not the average one, and put confidence intervals on the gap.
+4. **Lower it again for features.** Even that oracle knows the task's true pass rates. A real router sees only the prompt. Train on some task families and test on others to see how much is predictable.
+
+**What this changes.** If the corrected ceiling is a few points, routing for quality is not worth much, and the case for a router is cost: holding quality level while spending less. That is easier to show and easier to defend. Databricks, for example, measured its coding-agent router with a two-week randomised crossover across about 800 engineers and reported roughly half the cost on the longest sessions with no measured quality drop. That kind of online test is what I would want before trusting any offline oracle.
+
+**Look at alternatives** to choosing up front. Difficulty often becomes visible only once work starts, so escalating part-way, or having a strong model delegate pieces to a cheaper one, can beat any router that sees only the prompt.
+
+**The same bias turns up elsewhere:** picking the best of many prompts, checkpoints or judge configurations on the set you report. The fix is the same too. Select on one sample and score on another.
+
+**Follow-ups:** How many runs per task would you pay for, and how do you decide? How would you test whether difficulty is predictable from the prompt alone? What does this imply for best-of-N results on leaderboards?
 
 </details>

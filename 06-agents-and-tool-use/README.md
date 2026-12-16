@@ -138,7 +138,7 @@ LangGraph, OpenAI Agents SDK, Claude Agent SDK, Google ADK, Microsoft Agent Fram
 
 ## Interview questions
 
-See [questions.md](questions.md) - **71 questions** with answers, from basic mechanics to advanced production design.
+See [questions.md](questions.md) - **74 questions** with answers, from basic mechanics to advanced production design.
 
 ## Red flags interviewers watch for
 

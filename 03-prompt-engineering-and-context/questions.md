@@ -1,6 +1,6 @@
 # Prompt Engineering & Context Engineering - Interview Questions
 
-53 questions: 13 basic, 23 intermediate, 17 advanced.
+54 questions: 13 basic, 23 intermediate, 18 advanced.
 
 > **On the diagrams: drawing is optional.** Some answers include a small sketch you could
 > reproduce on a whiteboard or in a shared doc. You never have to draw anything to score well,
@@ -604,7 +604,7 @@ flowchart TD
 
 <details><summary><b>Answer</b></summary>
 
-Prompt caching lets the provider reuse the computed KV-cache (attention keys/values) for a prompt prefix it has seen before, skipping prefill compute for those tokens. The critical mechanic: caching is **exact-prefix-based**. The request's token sequence is matched from position 0; the first differing token invalidates everything after it. As of late 2026: Anthropic offers automatic caching through a single top-level `cache_control` field, or explicit breakpoints, or both. The minimum cacheable prefix ranges from 512 to 4,096 tokens by model, and the newest models have the lowest: 512 on the 5.x generation, 1,024 on Opus 4.8 and Sonnet 5, 4,096 on Opus 4.5 and 4.6. Writes cost 1.25× input for the 5-minute TTL (refreshed on hit) and 2× for 1 hour; reads cost 0.1× on most models, 0.05× on Opus 5.5 and Sonnet 5.5 and 0.025× on Fable 5.1. OpenAI caches implicitly by default for prompts over 1,024 tokens; from GPT-5.6 you can switch to explicit breakpoints, and writes cost 1.25× for the default 30-minute lifetime or 2.5× for 12 hours, with reads at 0.1×, or 0.05× on GPT-6.1 Sol and Terra (GPT-5.5 and earlier have no write fee). Gemini caches implicitly by default; explicit caching exists only on supported Gemini 3 and 2.5 models, and Gemini 4 Argon is implicit only. (Numbers shift with every model generation, so check current pricing; the *structure* implications don't.)
+Prompt caching lets the provider reuse the computed KV-cache (attention keys/values) for a prompt prefix it has seen before, skipping prefill compute for those tokens. The critical mechanic: caching is **exact-prefix-based**. The request's token sequence is matched from position 0; the first differing token invalidates everything after it. As of late 2026: Anthropic offers automatic caching through a single top-level `cache_control` field, or explicit breakpoints, or both. The minimum cacheable prefix ranges from 512 to 4,096 tokens by model, and the newest models have the lowest: 512 on the 5.x generation, 1,024 on Opus 4.8 and Sonnet 5, 4,096 on Opus 4.5 and 4.6. Writes cost 1.25× input for the 5-minute TTL (refreshed on hit) and 2× for 1 hour; reads cost 0.1× on most models, 0.05× on Opus 5.5 and Sonnet 5.5 and 0.025× on Fable 5.1 and 5.2. OpenAI caches implicitly by default for prompts over 1,024 tokens; from GPT-5.6 you can switch to explicit breakpoints, and writes cost 1.25× for the default 30-minute lifetime or 2.5× for 12 hours, with reads at 0.1×, or 0.05× from GPT-6.1 Sol and Terra onwards (GPT-5.5 and earlier have no write fee). Gemini caches implicitly by default; explicit caching is not supported on Gemini 4 models, whose cache writes will be billed at 1.25× input from 12 January 2027. (Numbers shift with every model generation, so check current pricing; the *structure* implications don't.)
 
 Structural consequences - this is the part interviews probe:
 
@@ -1040,7 +1040,7 @@ Measure changes to the file the way you would any prompt change: run a fixed set
 
 Caching used to be free money on some providers. With paid writes it is an investment with a payback period, and the maths is simple enough to do out loud.
 
-The current shape, as of late 2026: Anthropic writes cost 1.25x input for a 5-minute TTL and 2x for 1 hour, with reads at 0.1x on most models and lower on the newest (0.05x on Opus 5.5 and Sonnet 5.5). OpenAI, from GPT-5.6, charges 1.25x for the default 30-minute lifetime and 2.5x for a 12-hour lifetime, with reads at 0.1x (0.05x on GPT-6.1 Sol and Terra). GPT-5.5 and earlier have no write fee. Check the current pricing page, because these numbers move every generation.
+The current shape, as of late 2026: Anthropic writes cost 1.25x input for a 5-minute TTL and 2x for 1 hour, with reads at 0.1x on most models and lower on the newest (0.05x on Opus 5.5 and Sonnet 5.5). OpenAI, from GPT-5.6, charges 1.25x for the default 30-minute lifetime and 2.5x for a 12-hour lifetime, with reads at 0.1x (0.05x from GPT-6.1 Sol and Terra onwards). GPT-5.5 and earlier have no write fee. Check the current pricing page, because these numbers move every generation.
 
 Break-even, with prefix cost P and n reads within the TTL:
 
@@ -1607,9 +1607,9 @@ The three options:
 
 - **Structured output with a label** (`{"route": "billing"}`). Easy and portable, but you get a hard decision with no confidence, so you cannot trade precision for recall, cannot build an abstain band, and cannot tell a 51% call from a 99% one. Asking the model to also output a "confidence" number is not a fix: verbalised confidence is poorly calibrated. You also pay output tokens on every call.
 - **Logprobs you read yourself.** Frame the answer as a single token and read its probability. This is the classic approach and works well on self-hosted models and on APIs that still expose logprobs, but many current frontier models do not (GPT-6 Astra returns none), and you own the plumbing: label tokens, tokenization quirks, renormalising over valid labels only.
-- **A decision endpoint.** OpenAI's Decisions API, generally available after a DevDay 2026 preview, returns predicate answers as a probability and choice and score answers as a probability distribution plus a confidence value. It runs only on gpt-6-luna, does not charge for output tokens, and OpenAI claims it is about 10x faster than the Responses API. Its docs tell you to set thresholds from labelled examples, weighing false positives against false negatives.
+- **A decision endpoint.** OpenAI's Decisions API, generally available after a DevDay 2026 preview, returns predicate answers as a probability and choice and score answers as a probability distribution plus a confidence value. It runs only on gpt-6-luna, does not charge for output tokens, and OpenAI claims it is about 10x faster than the Responses API. Its docs tell you to set thresholds from labelled examples, weighing false positives against false negatives. Google followed in November 2026 with Gemini Decision 1 and its own Decisions API, then Decision 2 in December. Google says the two versions are not drop-in replacements, so a version change means recalibrating every threshold.
 
-For 50M decisions a day I would test the decision endpoint first, because cost and latency dominate at this scale and it returns exactly the artifact I need. The trade-offs: it locks you to one provider and one model, so the portable fallback (logprobs on a self-hosted open model, or a small fine-tuned classifier) should stay warm in shadow. And at this volume, check whether a distilled classifier trained on the LLM's labels would do the job at a fraction of the cost; the LLM may be the labeller rather than the production model.
+For 50M decisions a day I would test the decision endpoint first, because cost and latency dominate at this scale and it returns exactly the artifact I need. The trade-offs: thresholds do not transfer between providers or even between versions, so the portable fallback (logprobs on a self-hosted open model, or a small fine-tuned classifier) should stay warm in shadow. And at this volume, check whether a distilled classifier trained on the LLM's labels would do the job at a fraction of the cost; the LLM may be the labeller rather than the production model.
 
 Setting thresholds:
 
@@ -1636,5 +1636,37 @@ flowchart LR
 ```
 
 **Follow-ups:** How would you detect that a new model snapshot shifted the score distribution without changing accuracy? When would you replace the LLM with a distilled classifier trained on its labels? How do you size the abstain band against human review capacity?
+
+</details>
+
+### 54. You edit an earlier message to shrink a long agent conversation and the next request fails with a 400 about a thinking block. What changed, and how do you design context management around it?
+
+<details><summary><b>Answer</b></summary>
+
+Some newer reasoning models bind each thinking block to the exact conversation that produced it. On Claude Fable 5.2 (November 2026) the check covers the system prompt, the tools and every earlier message. Change any of those and replay the block, and the API returns an error by default. Retrying the same body cannot help, because the body is the problem.
+
+**What breaks in practice.** Anything that rewrites history while keeping later reasoning:
+
+- trimming old tool results in place
+- putting a fresh timestamp or user state in the system prompt
+- adding or removing a tool halfway through
+- a framework that re-serialises messages slightly differently each turn
+
+Most of these were already destroying the prompt cache. The difference is that a silent cost problem is now a hard failure, which is arguably better.
+
+**Design for append-only history.**
+
+1. Treat the sent prefix as immutable. Store the exact blocks you sent and received, and replay them unchanged.
+2. Put changing state at the end, in a new message, not in the system prompt.
+3. Compact at deliberate boundaries. Start a new prefix from a summary and drop the old thinking blocks with the messages they belonged to, instead of editing pieces in place.
+4. Use the provider's own mechanisms for mid-conversation tool or instruction changes where they exist.
+
+**Model switches are the quieter trap.** If a router, retry or fallback moves the conversation to a model that cannot read those blocks, the request succeeds and the blocks are dropped without an error. The next turn may be slower, dearer and worse, with nothing in the logs. So record which model produced each block, log dropped blocks if the API reports them, and evaluate quality on the first turn after a switch.
+
+**Error or drop?** Claude offers a beta option to drop mismatched blocks rather than fail. I would keep the error in production, since a mismatch there means a bug in my context code. Dropping is a stopgap during migration.
+
+**Test it.** Add a check that hashes the serialised prefix on turn N and confirms turn N+1 starts with the same bytes. It catches both this failure and cache misses, in milliseconds and with no model call.
+
+**Follow-ups:** How would you roll this out to conversations already in flight when you upgrade the model? Which is worse for users, a hard failure or silently lost reasoning? How does this limit a router that picks a model per turn?
 
 </details>

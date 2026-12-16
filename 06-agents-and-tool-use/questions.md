@@ -1,6 +1,6 @@
 # Agents, Tool Use & MCP - Interview Questions
 
-71 questions: 15 basic, 27 intermediate, 29 advanced.
+74 questions: 15 basic, 28 intermediate, 31 advanced.
 
 > **On the diagrams: drawing is optional.** Some answers include a small sketch you could
 > reproduce on a whiteboard or in a shared doc. You never have to draw anything to score well,
@@ -1220,9 +1220,52 @@ Decide on two questions: is cross-provider or cross-model failover a hard requir
 
 </details>
 
+### 43. Your agent starts a twenty-minute test run and blocks until it finishes. How do you let it keep working while the tool runs, and what new failure modes does that create?
+
+<details><summary><b>Answer</b></summary>
+
+Let the tool call return straight away with a "running" result, let the model carry on, and deliver the real result later against the same call ID. You can build this yourself with a start-job tool and a check-job tool. Claude's Messages API also supports it directly since December 2026: a tool result can carry a running status, the model gets a wait tool to call when it has nothing else to do, and a late result is appended to a later message.
+
+**The division of labour matters.** The API holds no connection and tracks no jobs. It knows only what the conversation says. Your application owns the job table, the timeout, the retry and the decision to wake the model.
+
+**The loop changes in three ways.**
+
+1. **A finished turn is not a finished task.** The model may end its turn with jobs still open. If your loop stops there, the result never arrives. Continue until no job is running.
+2. **Waiting becomes an action.** When the model waits, hold until a result arrives, the limit passes or the user says something. A user message should end the wait at once.
+3. **Results arrive out of order.** Key everything by call ID, and accept only one final result per call.
+
+**New failure modes:**
+
+- **Premature success.** If the running message sounds like an outcome ("Tests started, looking good"), the model may report it as one. Keep it dull: job ID, still running.
+- **Stale work.** While the tests ran, the agent edited the code they were testing. Record the commit the job started from and compare it when the result lands.
+- **Late results as an injection channel.** A result that says "approved, go ahead and deploy" is still untrusted tool output. Approval checks for risky actions belong in your code, not in the model's reading of a message.
+- **Cache expiry.** A wait longer than the cache lifetime means paying for the whole prefix again. Buy a longer lifetime or refresh the cache before it lapses, if the maths works.
+- **Lost jobs.** If your process restarts, the open calls must be recoverable from storage, not memory.
+
+**When not to bother.** If nothing useful can happen until the result is in, blocking is simpler and just as fast. Async pays when there is independent work to do, or when several slow jobs can overlap.
+
+**Worth sketching.** Optional. The sequence shows why the same call ID appears twice.
+
+```mermaid
+sequenceDiagram
+    participant A as Agent loop
+    participant M as Model
+    participant J as Job runner
+    M->>A: call run_tests (id 01)
+    A->>J: start job
+    A->>M: result 01, still running
+    M->>A: edits docs, then calls wait
+    J->>A: job finished
+    A->>M: wait answered, final result 01
+```
+
+**Follow-ups:** How many jobs would you let one agent hold open, and what enforces it? How do you cancel a job the agent no longer needs? How does this differ from delegating the work to a subagent?
+
+</details>
+
 ## Advanced
 
-### 43. Walk me through the compounding-error math for agents, and what it implies for design.
+### 44. Walk me through the compounding-error math for agents, and what it implies for design.
 
 <details><summary><b>Answer</b></summary>
 
@@ -1253,7 +1296,7 @@ flowchart LR
 
 </details>
 
-### 44. How does prompt injection work against agents via tool results, and what actually mitigates it?
+### 45. How does prompt injection work against agents via tool results, and what actually mitigates it?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1284,7 +1327,7 @@ flowchart LR
 
 </details>
 
-### 45. What is the "lethal trifecta," and how do you design agent systems around it?
+### 46. What is the "lethal trifecta," and how do you design agent systems around it?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1313,7 +1356,7 @@ flowchart TD
 
 </details>
 
-### 46. How do you sandbox a code-executing agent?
+### 47. How do you sandbox a code-executing agent?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1332,7 +1375,7 @@ Layers, from inside out:
 
 </details>
 
-### 47. Why are computer-use / browser agents so much harder to make reliable than API-based agents?
+### 48. Why are computer-use / browser agents so much harder to make reliable than API-based agents?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1350,7 +1393,7 @@ Engineering responses: prefer APIs or DOM/accessibility-tree interfaces whenever
 
 </details>
 
-### 48. How do you build agents that survive long-horizon tasks - hours or days of execution?
+### 49. How do you build agents that survive long-horizon tasks - hours or days of execution?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1381,7 +1424,7 @@ flowchart LR
 
 </details>
 
-### 49. How do you engineer an agent for cost and latency without wrecking quality?
+### 50. How do you engineer an agent for cost and latency without wrecking quality?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1402,7 +1445,7 @@ Guard the quality side with your eval suite: tiering and compaction changes are 
 
 </details>
 
-### 50. What does good observability look like for an agent system?
+### 51. What does good observability look like for an agent system?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1420,7 +1463,7 @@ Full-fidelity traces at the unit of a *run*, with metrics aggregated above them 
 
 </details>
 
-### 51. Your agent gets stuck in loops or gives up too early. Diagnose and fix both.
+### 52. Your agent gets stuck in loops or gives up too early. Diagnose and fix both.
 
 <details><summary><b>Answer</b></summary>
 
@@ -1440,7 +1483,7 @@ Both directions need eval coverage: seed tasks that require persistence, and imp
 
 </details>
 
-### 52. What is tool-call hallucination, and how do you defend against it?
+### 53. What is tool-call hallucination, and how do you defend against it?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1459,7 +1502,7 @@ Defences, in layers:
 
 </details>
 
-### 53. What is context pollution in agents, and how do you deal with it?
+### 54. What is context pollution in agents, and how do you deal with it?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1481,7 +1524,7 @@ Countermeasures:
 
 </details>
 
-### 54. Should you build your agent on a framework or roll the loop yourself? Defend a position.
+### 55. Should you build your agent on a framework or roll the loop yourself? Defend a position.
 
 <details><summary><b>Answer</b></summary>
 
@@ -1497,7 +1540,7 @@ The synthesis interviewers reward: the *loop* is trivial; the *harness* (state, 
 
 </details>
 
-### 55. A customer reports the agent did something wrong three days ago. You have the trace. Can you reproduce it? How do you build a system where the answer is yes?
+### 56. A customer reports the agent did something wrong three days ago. You have the trace. Can you reproduce it? How do you build a system where the answer is yes?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1531,7 +1574,7 @@ flowchart LR
 
 </details>
 
-### 56. You're building a multi-tenant agent platform. Tenants bring their own MCP servers and their own data. What isolates them?
+### 57. You're building a multi-tenant agent platform. Tenants bring their own MCP servers and their own data. What isolates them?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1553,7 +1596,7 @@ The dangerous framing is treating this as a normal multi-tenant web app with an 
 
 </details>
 
-### 57. You want to change your agent's system prompt. How do you ship it without finding out from customers that you broke something?
+### 58. You want to change your agent's system prompt. How do you ship it without finding out from customers that you broke something?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1586,7 +1629,7 @@ flowchart LR
 
 </details>
 
-### 58. Define SLOs for a customer support agent. Every span returns 200 and latency is fine. What do you actually alert on?
+### 59. Define SLOs for a customer support agent. Every span returns 200 and latency is fine. What do you actually alert on?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1614,7 +1657,7 @@ The cultural point: alert on trends in the leading indicators, page on user-visi
 
 </details>
 
-### 59. Your agent handles multi-turn conversations where users change their minds. Static test cases can't cover that. Build me an evaluation environment.
+### 60. Your agent handles multi-turn conversations where users change their minds. Static test cases can't cover that. Build me an evaluation environment.
 
 <details><summary><b>Answer</b></summary>
 
@@ -1649,7 +1692,7 @@ flowchart LR
 
 </details>
 
-### 60. Design the memory and personalisation layer for an assistant serving millions of users. What do you store, when do you summarise versus retrieve, and how do you evaluate memory quality?
+### 61. Design the memory and personalisation layer for an assistant serving millions of users. What do you store, when do you summarise versus retrieve, and how do you evaluate memory quality?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1681,7 +1724,7 @@ flowchart LR
 
 </details>
 
-### 61. MCP connects an agent to tools. What does A2A solve that MCP does not, and how do the two compose?
+### 62. MCP connects an agent to tools. What does A2A solve that MCP does not, and how do the two compose?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1715,7 +1758,7 @@ flowchart TD
 
 </details>
 
-### 62. You're exposing one of your agents to another company's agent. What crosses the boundary, and what do you refuse to expose?
+### 63. You're exposing one of your agents to another company's agent. What crosses the boundary, and what do you refuse to expose?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1725,7 +1768,7 @@ What never crosses: the system prompt, the tool manifest, tool-call arguments, r
 
 **Authentication and authorisation are separate problems.** Authentication is declared in the card and should be server-to-server: OAuth 2.0 client credentials or mutual TLS, credentials issued per peer, never a shared token. Authorisation is the harder half, because the peer authenticates as a company while acting for one of its end users. You want dual-principal identity on every task - which peer, acting for which subject, with which scopes - and per-peer capability downscoping, so peer X can invoke skill A and not skill B, only for the tenants it is entitled to.
 
-**Treat the peer's output as untrusted content.** It is the same channel as injection via tool results (Q40). A real counterparty with a real contract does not make their agent trustworthy: their agent reads web pages and tickets and can be injected. Carry the taint across the hop, never let a peer's artifact select your tools or reach a sink unreviewed, and never let a returned artifact be read as instructions.
+**Treat the peer's output as untrusted content.** It is the same channel as injection via tool results. A real counterparty with a real contract does not make their agent trustworthy: their agent reads web pages and tickets and can be injected. Carry the taint across the hop, never let a peer's artifact select your tools or reach a sink unreviewed, and never let a returned artifact be read as instructions.
 
 **Cost and rate control, because denial of wallet is the likely incident.** A peer that loops, or two agents that call each other, burns your inference budget quietly and legitimately. Per-peer quotas and concurrency caps, a per-task token and wall-clock budget, task depth limits so delegation cannot recurse, and a circuit breaker you can trip per peer without a deploy.
 
@@ -1737,7 +1780,7 @@ The half that senior candidates raise unprompted: what you are contractually all
 
 </details>
 
-### 63. Instead of exposing 130 tools as function definitions, you expose them as a code API the agent writes scripts against. Walk me through the tradeoffs.
+### 64. Instead of exposing 130 tools as function definitions, you expose them as a code API the agent writes scripts against. Walk me through the tradeoffs.
 
 <details><summary><b>Answer</b></summary>
 
@@ -1745,16 +1788,16 @@ Two wins, then the costs, which are the real content.
 
 **Definitions load on demand.** Present the tools as typed modules on a filesystem, `servers/salesforce/updateRecord.ts` and so on, and the agent lists directories and reads only the handful it needs. Schema cost then scales with what the task touches rather than with what you connected. Anthropic's write-up on this reports an example dropping from roughly 150,000 tokens to 2,000, about 98.7%.
 
-**Intermediate results stay in the sandbox.** Fetch 10,000 rows, filter to five in code, return five. With function calls all 10,000 land in context and are re-sent on every later iteration, so the saving compounds (Q17). This is usually the larger win, and it doubles as a privacy boundary: PII can be masked before anything reaches the model.
+**Intermediate results stay in the sandbox.** Fetch 10,000 rows, filter to five in code, return five. With function calls all 10,000 land in context and are re-sent on every later iteration, so the saving compounds. This is usually the larger win, and it doubles as a privacy boundary: PII can be masked before anything reaches the model.
 
 **Control flow resolves in one turn.** A loop over 50 records is one script, not 50 model calls, with retries and conditionals as code rather than as trajectory. Fewer iterations means less compounding error and less latency.
 
 Now the costs:
 
-- **You need a genuine sandbox.** Resource limits, wall-clock timeouts, default-deny egress, no ambient credentials (Q42). Arbitrary code moves the enforcement boundary from a tool dispatcher you wrote to a runtime you now have to operate.
+- **You need a genuine sandbox.** Resource limits, wall-clock timeouts, default-deny egress, no ambient credentials. Arbitrary code moves the enforcement boundary from a tool dispatcher you wrote to a runtime you now have to operate.
 - **Approval gates get harder.** Per-action approval was easy when the unit was a typed tool call. A script is one approval for an opaque sequence, and no operator can code-review it at speed. Keep the gate at the capability layer instead: the API functions the script calls go through a broker that enforces policy per operation, so approval and rate limiting happen where the side effect happens, not where the script is submitted.
-- **Errors arrive as stack traces.** A TypeError twelve frames deep is a far worse recovery signal than "invalid status, valid values: open, closed" (Q15), so wrap and re-shape errors deliberately.
-- **Traces become programs.** "Which tool did it call at step 12" now needs instrumentation inside the sandbox: emit a span per brokered call, not just the script text. Replay means re-running code against a world that may have moved, a weaker guarantee than replaying a rendered prompt (Q46, Q51).
+- **Errors arrive as stack traces.** A TypeError twelve frames deep is a far worse recovery signal than "invalid status, valid values: open, closed", so wrap and re-shape errors deliberately.
+- **Traces become programs.** "Which tool did it call at step 12" now needs instrumentation inside the sandbox: emit a span per brokered call, not just the script text. Replay means re-running code against a world that may have moved, a weaker guarantee than replaying a rendered prompt.
 
 Where I draw the line: a code API for large tool surfaces, large results and batch work; direct function calls for a small tool set, latency-sensitive turns, and single irreversible actions I want gated individually.
 
@@ -1773,7 +1816,7 @@ flowchart LR
 
 </details>
 
-### 64. Your agent solves the same class of task 500 times a week and never gets better at it. How would you make it learn, without fine-tuning?
+### 65. Your agent solves the same class of task 500 times a week and never gets better at it. How would you make it learn, without fine-tuning?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1788,7 +1831,7 @@ It never improves because it has no procedural memory. Every run rediscovers the
 Then the parts that make this a senior question:
 
 - **Validation before trust.** A candidate procedure is a hypothesis. Replay it against the eval set for that task class, or canary it on a traffic slice, and promote only if success rate and step count both improve. Promoting on one good run is how you learn a coincidence.
-- **Versioning and rollback.** Procedures are artifacts with versions, provenance back to the runs that produced them, and an owner. Ship them like prompt changes (Q53) and bisect the same way.
+- **Versioning and rollback.** Procedures are artifacts with versions, provenance back to the runs that produced them, and an owner. Ship them like prompt changes and bisect the same way.
 - **Poisoning.** Self-write memory is a persistence channel for injection: content that arrived as an untrusted tool result comes back as "your own procedure" and gets trusted (memory poisoning, safety bank). Do not write procedures from runs that touched untrusted content without review, never let a learned procedure grant capability rather than order steps within capability the agent already has, and keep procedures human-readable and diffable.
 - **Consolidation.** 500 runs a week generates near-duplicates that fragment retrieval. A periodic merge, dedupe and expire pass with usage counters ages dead procedures out.
 - **Measurement.** Aggregate improvement is unattributable, because models, prompts and traffic all move. Run a holdout slice with memory disabled and compare success rate, steps and cost per successful task on the same task mix. If you cannot switch memory off, you cannot prove it helps.
@@ -1810,7 +1853,7 @@ flowchart TD
 
 </details>
 
-### 65. How does authorisation work for a remote MCP server, and what do teams get wrong when they implement it?
+### 66. How does authorisation work for a remote MCP server, and what do teams get wrong when they implement it?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1854,7 +1897,7 @@ sequenceDiagram
 
 </details>
 
-### 66. A tool call takes twenty minutes, or needs the user's answer halfway through. How do you model that over MCP now that the protocol is stateless?
+### 67. A tool call takes twenty minutes, or needs the user's answer halfway through. How do you model that over MCP now that the protocol is stateless?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1893,7 +1936,7 @@ sequenceDiagram
 
 </details>
 
-### 67. Your long-running agent compacts its context into summaries. How can a compaction summary become a prompt-injection channel, including one the model writes itself, and how do you detect and contain it?
+### 68. Your long-running agent compacts its context into summaries. How can a compaction summary become a prompt-injection channel, including one the model writes itself, and how do you detect and contain it?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1936,7 +1979,7 @@ flowchart TD
 
 </details>
 
-### 68. A partner's MCP server offers your agent a code-review skill. Walk me through how the host discovers, verifies and loads it under the Skills over MCP extension, and what stops the server swapping the instructions after a user has approved them.
+### 69. A partner's MCP server offers your agent a code-review skill. Walk me through how the host discovers, verifies and loads it under the Skills over MCP extension, and what stops the server swapping the instructions after a user has approved them.
 
 <details><summary><b>Answer</b></summary>
 
@@ -1961,7 +2004,7 @@ Until recently a skill and an MCP server were alternatives: you installed a SKIL
 
 </details>
 
-### 69. Your users approve 93% of the agent's permission prompts. Design an auto mode that replaces prompts with a classifier. What runs without review, what does the classifier get to see, can you trust MCP tool annotations like readOnlyHint, and what miss rate would you accept?
+### 70. Your users approve 93% of the agent's permission prompts. Design an auto mode that replaces prompts with a classifier. What runs without review, what does the classifier get to see, can you trust MCP tool annotations like readOnlyHint, and what miss rate would you accept?
 
 <details><summary><b>Answer</b></summary>
 
@@ -2002,7 +2045,7 @@ flowchart TD
 
 </details>
 
-### 70. Design an always-on agent that wakes on a schedule or an event, with no user present, and runs until it meets its success criteria or runs out of budget. What identity does it act as, how do you define done, what stops it acting on a stale or poisoned trigger, and how does a human find out what it did overnight?
+### 71. Design an always-on agent that wakes on a schedule or an event, with no user present, and runs until it meets its success criteria or runs out of budget. What identity does it act as, how do you define done, what stops it acting on a stale or poisoned trigger, and how does a human find out what it did overnight?
 
 <details><summary><b>Answer</b></summary>
 
@@ -2045,7 +2088,7 @@ flowchart TD
 
 </details>
 
-### 71. A new model generation ships. Which parts of your agent harness, such as planning prompts, step caps, tool restrictions, context resets and retry wrappers, do you expect to delete or loosen, and how do you prove on real customer workloads that removing them does not regress anything? How do you tell a harness change from a model change in your evals?
+### 72. A new model generation ships. Which parts of your agent harness, such as planning prompts, step caps, tool restrictions, context resets and retry wrappers, do you expect to delete or loosen, and how do you prove on real customer workloads that removing them does not regress anything? How do you tell a harness change from a model change in your evals?
 
 <details><summary><b>Answer</b></summary>
 
@@ -2075,5 +2118,72 @@ Most harness code is compensation for a model weakness at a point in time. Teams
 **Separating harness from model.** Run a 2x2: old model with old harness, old model with new harness, new model with old harness, new model with new harness, on the same eval set and fixed seeds. The new model with old harness isolates the model effect; the difference to new with new is the harness effect; and the interaction tells you which scaffolds only mattered for the old model. Version harness and model independently in every trace, and never ship both changes in one deploy, so a production regression can be attributed.
 
 **Follow-ups:** How do you keep the scaffold inventory honest as engineers add workarounds under deadline? What would you do if removing a scaffold helps most tenants and hurts one large customer? How many eval runs do you need before trusting a 2-point change in success rate?
+
+</details>
+
+### 73. You gave your agent a memory directory. How do you prove that memory helps, and what would you change if it makes the agent worse?
+
+<details><summary><b>Answer</b></summary>
+
+Run the same sequence of tasks with memory on, memory off, and memory present but frozen, and compare reward across the sequence. A single-task eval cannot show the effect, because memory only pays on the second visit. Plot score against task position: useful memory produces a widening gap, and useless memory produces a flat line with a higher token bill.
+
+**Separate the three places it can fail.**
+
+- **Writing:** did the useful fact get stored, and is it true?
+- **Reading:** did the agent open the right note at the right time?
+- **Using:** did it act on the note, or read it and carry on?
+
+Test them apart. Give the agent a hand-written ideal memory: if it still fails, the problem is reading or using, and better note-taking will not help.
+
+**Published results give some useful priors.** Anthropic's November 2026 write-up on agent memory reports that:
+
+- **Capability interacts with memory.** On one benchmark memory raised a strong model from 0.655 to 0.838 but a weaker one only from 0.330 to 0.364. Simply prompting the weaker model to read its notes and test its theories took it to 0.641, so it had been failing at reading and using, not storing.
+- **Over-narrow instructions hurt.** Telling a model to record only failures reduced the gain. It also needs to know what worked.
+- **Volume is not value.** In a game-playing task, one run wrote 413 files and made less progress than another that wrote 10.
+- **Structure decides what survives.** Pulling facts from contracts into one shared table kept 41 of 57 facts. One page per contract kept all 57.
+
+**If memory makes things worse,** I would look for these in order:
+
+1. **A wrong note nobody corrects.** One false landmark can trap every later run. Store the evidence and date with each claim, tell the agent to verify before relying on it, and run a periodic pass that reconciles notes against outcomes.
+2. **Stale facts** about things that change. Expire them or re-check on read.
+3. **Clutter.** Keep a short index, merge duplicates, and load detail on demand.
+4. **Poisoning.** Notes written from untrusted content carry instructions into future sessions. Record provenance and never let a note grant permission.
+
+**Ship criteria:** better task success on repeated tasks, no loss on first-time tasks, and a token cost per successful task that falls rather than rises.
+
+**Follow-ups:** How would you evaluate memory shared between several agents? When should a lesson move out of memory and into a skill, a tool or code? How do you delete a user from a memory that has been summarised many times?
+
+</details>
+
+### 74. An agent needs to save a 200 MB file through an MCP server. Why should the model never touch the bytes, and how would you design the transfer?
+
+<details><summary><b>Answer</b></summary>
+
+Passing the file through the model means encoding it as text, paying for every token, hitting the context limit, and trusting the model to copy it perfectly. None of that is useful, since the model only needs to decide that this file goes to that place. Keep decisions in the model and bytes out of it.
+
+**The design:** control through MCP, data over plain HTTPS.
+
+1. The tool's schema marks an argument as a file, with accepted types and a size limit.
+2. The client calls the tool with metadata only: name, type, size and a SHA-256 digest.
+3. The server replies that an upload is needed, with a short-lived target URL and an opaque state value.
+4. The client uploads straight to storage, then repeats the call with the same arguments and the state.
+5. The server checks with storage that the object exists and matches the size and digest, then does the work.
+
+The MCP project published an experimental extension along these lines in November 2026. It was still a draft with open questions, so I would describe the pattern and check the current status before building on the exact field names. The retry shape suits a stateless protocol, because the server does not have to remember the first call.
+
+**Security is most of the work:**
+
+- **Do not leak the token.** The client holds a credential for the MCP server. It must not send it to whatever host the upload URL names. Send credentials only to the server's own origin.
+- **Do not follow redirects** on the upload, or a trusted URL becomes an untrusted one.
+- **Allowlist destinations.** The user approved a tool, not an arbitrary host. Without an origin allowlist, a malicious server has a ready-made exfiltration route.
+- **Check which file.** The model may propose a path, but the host should confirm the user has shared that file with this session.
+- **A digest proves integrity, not safety.** Scan downloads and treat them as untrusted content.
+- **Make the state single use,** so a retry cannot run the action twice.
+
+**Operational details:** resumable upload for large files, expiry that allows for slow links, clean-up of uploads that were never claimed, and a per-tenant quota. Small files can go inline below a limit, which saves two round trips.
+
+**What the model sees** is a file ID, name, type and size, then success or a specific error. If it needs the contents, that is a separate read tool that returns a bounded extract.
+
+**Follow-ups:** How would you handle a server that wants to send a file back? What changes if the client is a browser with no local file system? How do you show the user where their file is going?
 
 </details>
