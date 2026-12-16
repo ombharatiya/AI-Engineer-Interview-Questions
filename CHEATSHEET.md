@@ -167,7 +167,7 @@ If a term below is unfamiliar, look it up in the [glossary](GLOSSARY.md) instead
 | Speculative decoding | Expected tokens per target pass `(1 - α^(γ+1)) / (1 - α)`. α = 0.8, γ = 4 gives ≈ 3.4. Speedup ≈ that / `(γc + 1)`, c = draft cost relative to target (≈ that / `(c_block + 1)` for parallel drafters) |
 | Rerank pattern | Retrieve top-50 (cheap, wide) → rerank to top-5 (expensive, precise) |
 | Agent reliability | `p^n` compounding: 0.95 per step over 20 steps ≈ 0.36 end to end |
-| Cost levers | Cached input typically 90-95% off on current OpenAI, Anthropic and Google models (97.5% on Claude Fable 5.1, 75% on Grok 4.7); cache writes cost 1.25x input on OpenAI GPT-5.6+ and Anthropic; batch APIs typically 50% off |
+| Cost levers | Cached input typically 90-95% off on current OpenAI, Anthropic and Google models (97.5% on Claude Fable 5.1 and 5.2, 75% on Grok 4.7); cache writes cost 1.25x input on OpenAI GPT-5.6+ and Anthropic, and on Gemini 4 from 12 January 2027; batch APIs typically 50% off |
 
 ## ❓ 25 questions you're most likely to be asked
 
