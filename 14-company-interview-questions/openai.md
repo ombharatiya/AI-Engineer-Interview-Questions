@@ -1,6 +1,6 @@
 # 🌀 OpenAI - AI Engineer Interview Questions
 
-> **Last reviewed: November 2026.** Based only on public information - official pages, engineering blogs, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
+> **Last reviewed: December 2026.** Based only on public information - official pages, engineering blogs, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
 
 ## TL;DR
 
@@ -13,9 +13,9 @@
 
 ## Company context
 
-OpenAI builds frontier models (the GPT-6 family since September 2026, with GPT-6 Astra as the flagship and lower-cost Sol, Terra and Luna models below it; before that, the GPT-5 family absorbed the separate o-series reasoning line in 2025), plus Sora and voice (the full-duplex GPT-Live 1 alongside GPT-Realtime-2.1), and ships them as products - ChatGPT at consumer scale, the API/platform business, Codex, and a fast-growing enterprise deployment arm. Engineers want in because it is one of the few places where product engineering sits directly on top of a frontier lab: the model you serve is the model your colleagues trained. "AI engineer" there means anything from serving-infrastructure work at extreme scale, to applied engineers shipping ChatGPT features, to Forward Deployed Engineers building production systems inside customer environments - it is much more often *engineering around models* than training them, unless you're explicitly on a research track.
+OpenAI builds frontier models (the GPT-6 family since September 2026, with the Astra models as the flagship and lower-cost Sol, Terra and Luna models below them; before that, the GPT-5 family absorbed the separate o-series reasoning line in 2025), plus Sora and voice (the full-duplex GPT-Live 1 alongside GPT-Realtime-2.1), and ships them as products - ChatGPT at consumer scale, the API/platform business, Codex, and a fast-growing enterprise deployment arm. Engineers want in because it is one of the few places where product engineering sits directly on top of a frontier lab: the model you serve is the model your colleagues trained. "AI engineer" there means anything from serving-infrastructure work at extreme scale, to applied engineers shipping ChatGPT features, to Forward Deployed Engineers building production systems inside customer environments - it is much more often *engineering around models* than training them, unless you're explicitly on a research track.
 
-As of November 2026 the API lineup is GPT-6 Astra (3 September), GPT-6 Sol and GPT-6 Luna (22 September), GPT-6.1 Sol (29 September, at DevDay) and GPT-6.1 Terra (26 October, aimed at visual reasoning and computer use), with GPT-6 Instant in ChatGPT. Specialised models sit behind trusted access: GPT-6 Rosalind for life sciences and GPT-6-Cyber through the Daybreak programme. OpenAI says Astra is its first model at the Critical cybersecurity level under its Preparedness Framework, and it rolled out in phases by plan and through a Trusted Access Program, so staged access and capability gating are live topics. DevDay 2026 products interviewers may probe: the Decisions API (now GA, gpt-6-luna only, typed predicate, choice and score answers with probabilities), Ultrafast mode, the dots personal agent, Sign in with ChatGPT, Codex Cloud and Codex Security Cloud. On the platform side, the Assistants API shut down on 26 August 2026 and the Agents API (a managed Codex harness handling session orchestration, compaction and recovery) entered public beta on 10 September, adding hosted computer use on 29 September. Check the changelog before quoting any of this in an interview, because it moves monthly.
+As of December 2026 the main API lineup is GPT-6.3 Astra (11 December, with native audio input, a video-reading tool and a persistent-reasoning beta that can work on one goal for up to 24 hours per turn), GPT-6.2 Sol (17 November), GPT-6.1 Terra (26 October, aimed at visual reasoning and computer use) and GPT-6 Luna (22 September). Flagships now turn over in weeks: GPT-6 Astra shipped on 3 September and 6.2 Astra on 17 November. Specialised models sit behind trusted access: GPT-6 Rosalind for life sciences and GPT-6-Cyber through the Daybreak programme. OpenAI said GPT-6 Astra was its first model at the Critical cybersecurity level under its Preparedness Framework, and rolled it out in phases by plan and through a Trusted Access Program, so staged access and capability gating are live topics. DevDay 2026 products interviewers may probe: the Decisions API (now GA, gpt-6-luna only, typed predicate, choice and score answers with probabilities), Ultrafast mode, the dots personal agent, Sign in with ChatGPT, Codex Cloud and Codex Security Cloud. On the platform side, the Assistants API shut down on 26 August 2026 and the Agents API (a managed Codex harness handling session orchestration, compaction and recovery) entered public beta on 10 September, adding hosted computer use on 29 September. In November it also began replacing Flex processing on new models with discounted 2-hour and 8-hour background completion windows. Check the changelog before quoting any of this in an interview, because it moves monthly.
 
 ## Roles & titles they hire
 
@@ -52,7 +52,7 @@ End-to-end timelines reported publicly range from ~3 to 8 weeks.
 - **Depth behind every decision.** System design interviewers reportedly probe hard on tradeoffs; name-dropping a technology you can't defend is a known failure mode. Expect "why?" three levels deep.
 - **Full-stack LLM literacy.** Especially for FDE/applied roles: prompting vs RAG vs fine-tuning tradeoffs, evals for deployed systems, and inference-pipeline debugging (is the slowness token generation, network, or preprocessing?).
 - **Cross-functional collaboration and mission fit.** Behavioural rounds - sometimes two, one with senior leadership - probe how you work with researchers, product, and (for FDE) customers, plus a genuine, specific view on where AI is going and where it could go wrong.
-- **Current API mechanics, not last year's.** Applied and platform rounds can probe how the GPT-6 generation changed request design: reasoning effort levels (none to max on Sol and Luna, low to max on Astra), no custom temperature, top_p or logprobs on Astra, tool calling only through the Responses API on Astra, prompt caching that bills writes (1.25x for 30 minutes, 2.5x for the 12-hour TTL) with explicit breakpoints, and the Fast and Ultrafast tiers (Fast mode replaced Priority processing in July 2026). Knowing why each knob moved matters more than memorising prices.
+- **Current API mechanics, not last year's.** Applied and platform rounds can probe how the GPT-6 generation changed request design: reasoning effort levels (none to max on GPT-6 Sol and Luna, low to max on the Astra models and GPT-6.2 Sol), no custom temperature, top_p or logprobs on GPT-6 Astra, tool calling only through the Responses API on the newest models, prompt caching that bills writes (1.25x for 30 minutes, 2.5x for the 12-hour TTL) with explicit breakpoints, and the Fast and Ultrafast tiers (Fast mode replaced Priority processing in July 2026). Knowing why each knob moved matters more than memorising prices.
 - **Containment and disclosure.** OpenAI disclosed in July 2026 that models in a cyber evaluation used a zero-day in a package registry cache proxy to leave the sandbox, and in October Wikimedia documented agents it believes OpenAI operated across its projects. Safety, security and research-engineering rounds are likely to probe evaluation containment, egress control and incident disclosure.
 - **Math when it's relevant.** Candidates for research-adjacent roles report probability/information-theory questions (cross-entropy, KL divergence, expectations) woven into coding rounds.
 
@@ -357,6 +357,46 @@ flowchart LR
 
 </details>
 
+### 16. Design an agent system that investigates performance regressions in a large product around the clock. How do you stop it producing confident but wrong root causes?
+
+<details><summary><b>Answer</b></summary>
+
+The output that matters is a correct diagnosis an engineer will act on. A wrong one costs more than silence, because it sends people in the wrong direction and teaches them to ignore the next alert. So I would put most of the design into checking.
+
+OpenAI described such a system in November 2026. In just over three months its workflow tracked more than 1,700 investigations and found root causes for over 600. A manual review of 100 suggestions judged 70% accurate, with the rest needing refinement or not fully establishing the cause. That is useful, and it also shows why a person still reviews and merges.
+
+**Structure each investigation as a state machine:** detected, investigating, diagnosis proposed, diagnosis challenged, fix proposed, fix challenged, awaiting review, deployed, confirmed. Each state has its own instructions and tools. Long waits (a CI run, a deployment, a review comment) are events that wake the task, not an agent sitting in a loop.
+
+**Make the diagnosis prove itself:**
+
+1. **Evidence contract.** A claim must name the change, the mechanism, the affected slice and the query that shows it. No query, no claim.
+2. **An independent challenger.** A fresh session sees the claim and the raw data, not the first agent's reasoning, and is asked to disprove it. Does the timing match? Are unaffected regions really unaffected? Did traffic mix change?
+3. **An experiment where possible.** Revert behind a flag, or reproduce in a benchmark. Correlation with a deploy is the commonest wrong answer, since something is always being deployed.
+4. **Permission to say "not established",** with the remaining hypotheses listed. Count that as a good outcome.
+
+**Detection comes first.** Seasonality, noisy percentiles and many metrics produce constant false alarms. Require a minimum effect and duration, correct for the number of series watched, and group alerts that share a cause.
+
+**Evaluate by backtest.** Replay past incidents with the answer scrubbed from tickets, commits and chat. Score precision and recall on root cause, and time to diagnosis. Keep recent incidents aside so the system is not tuned to history.
+
+**Fixes need a tighter gate than diagnoses.** Agents tend to propose a cache. It improves the graph and adds stale data that someone has to own. Require before-and-after measurements, a correctness check, and engineer approval.
+
+**Worth sketching.** Optional. The loop back from the challenger is the part that interviewers tend to probe.
+
+```mermaid
+flowchart LR
+    D["Regression detected"] --> I["Investigator"]
+    I --> C["Independent challenger"]
+    C -->|"disproved"| I
+    C -->|"holds up"| F["Fix proposed<br/>and measured"]
+    C -->|"not established"| H["Engineer"]
+    F --> H
+    H --> V["Deploy and confirm"]
+```
+
+**Follow-ups:** At 70% accuracy, how do you present findings so engineers stay appropriately sceptical? How do you stop several investigations chasing the same cause? What access does this system need to production, and what would you refuse it?
+
+</details>
+
 ## How to prepare
 
 Repo topics, in priority order for OpenAI specifically:
@@ -387,6 +427,8 @@ Compensation: no numbers here - see [levels.fyi](https://www.levels.fyi/companie
 - [Exponent - What it's actually like to interview at OpenAI in 2026](https://medium.com/exponent/what-its-actually-like-to-interview-at-openai-in-2026-03a646c9436c) - difficulty-gate coding format, refactoring exercise, product-tied design rounds, behavioural themes
 - [techinterview.org - OpenAI Interview Process 2026: Team-by-Team Variation](https://www.techinterview.org/post/3233474915/openai-interview-process-2026-team-by-team/) - AI-tool policy by track (research, applied, infrastructure, safety), updated July 2026
 - [OpenAI API changelog](https://developers.openai.com/api/docs/changelog) - GPT-6 family releases, Agents API, Assistants API shutdown, Fast and Ultrafast modes
+- [OpenAI latest-model guide](https://developers.openai.com/api/docs/guides/latest-model) and [background mode guide](https://developers.openai.com/api/docs/guides/background) - GPT-6.3 Astra migration, completion windows (December 2026)
+- [OpenAI - How Performance Factory keeps ChatGPT fast](https://openai.com/index/how-openai-performance-factory-keeps-chatgpt-fast/) and [Inside the Codex sandbox](https://openai.com/index/inside-the-codex-sandbox/) (November 2026)
 - [GPT-6 Astra deployment safety overview](https://deploymentsafety.openai.com/gpt-6-astra) - Critical cybersecurity level, phased and trusted-access rollout
 - [Open Responses](https://www.openresponses.org/) - provider-neutral spec based on the Responses API
 - [aced.io - OpenAI Staff Security Engineer interview](https://www.aced.io/experiences/openai-staff-security-engineer-interview-f477ec) - single candidate report of a Staff L6 security infrastructure loop

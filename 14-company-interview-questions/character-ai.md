@@ -1,8 +1,8 @@
 # 🎭 Character.AI - AI Engineer Interview Questions
 
-> **Last reviewed: November 2026.** Based only on public information - official pages, engineering blogs, technical reports, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
+> **Last reviewed: December 2026.** Based only on public information - official pages, engineering blogs, technical reports, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
 
-> **Status, November 2026.** Character Technologies (Character.AI) filed for Chapter 11 in Delaware on 12 October 2026. Disney is the $20M stalking-horse bidder for a non-exclusive, perpetual licence to its IP, and other bidders can top that offer. A sale is expected by late November or early December 2026, and the app may be shut down if no buyer continues it. Legal filings cited by Gizmodo say Disney is looking to hire 66 employees, a majority of the workforce, and former CEO Karandeep Anand became Disney's Senior EVP and CTO, a newly created role, on 2 October 2026. Treat the role list and interview loop below as **historical** until the sale outcome is known. The technical questions are kept because the inference-economics and safety material stays useful for consumer-chat interviews elsewhere.
+> **Status, 16 December 2026.** Character Technologies (Character.AI) filed for Chapter 11 in Delaware on 12 October 2026. After an auction it chose two buyers: Smirks and Pangs Acquisition LLC for the platform itself (brand, apps and models, reported at about $24.7M plus non-cash consideration) and Disney for a $20M non-exclusive, perpetual IP licence. The court began hearing both sales on 14 December and no ruling had been reported at the time of this review; whether user chats can transfer without opt-in consent is one of the contested points. The company expects to close around 31 December if the court approves. Former CEO Karandeep Anand became Disney's Senior EVP and CTO on 2 October 2026. Treat the role list and interview loop below as **historical** until the new owner starts hiring. The technical questions are kept because the inference-economics and safety material stays useful for consumer-chat interviews elsewhere.
 
 ## TL;DR
 
@@ -447,6 +447,9 @@ Treat identity and style as separate conditioning signals, train on data where t
 6. For post-training and safety roles, know how safety training interacts with a conversational persona - why RLHF on generic helpfulness data can flatten a character's voice, and what online preference methods change about that.
 
 ## Sources
+
+- [Unite.AI - Character.AI selects Smirks and Pangs as platform buyer](https://www.unite.ai/character-ai-selects-smirks-and-pangs-as-platform-buyer/) (2 December 2026)
+- [ElevenFlo - Character Technologies case summary](https://elevenflo.com/blog/character-technologies-inc) - sale hearing status (updated 14 December 2026)
 
 - [The Star (Reuters) - Character.AI files for bankruptcy, agrees to sell some assets to Disney for $20 million (October 2026)](https://www.thestar.com.my/tech/tech-news/2026/10/13/characterai-files-for-bankruptcy-agrees-to-sell-some-assets-to-disney-for-20-million) and [CBS News coverage](https://cbsnews.com/news/character-ai-files-bankruptcy-disney-license/) (Chapter 11, stalking-horse licence, sale timeline, monthly losses)
 - [Disney - Karandeep Anand named Chief Technology Officer](https://thewaltdisneycompany.com/press-releases/karandeep-anand-chief-technology-officer/) and [Gizmodo - Disney wants to hire most of the employees from bankrupt Character.AI](https://gizmodo.com/disney-wants-to-hire-most-of-the-employees-from-bankrupt-character-ai-2000827460)

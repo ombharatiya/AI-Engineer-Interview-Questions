@@ -1,6 +1,6 @@
 # 🛰️ xAI - AI Engineer Interview Questions
 
-> **Last reviewed: November 2026.** Based only on public information - official pages, engineering blogs, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
+> **Last reviewed: December 2026.** Based only on public information - official pages, engineering blogs, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
 
 ## TL;DR
 
@@ -15,7 +15,7 @@
 
 xAI (operating as SpaceXSI since October 2026, and as SpaceXAI from July 2026, after its February 2026 all-stock merger with SpaceX) builds Grok - a frontier LLM family served in the Grok apps, integrated into X, and available via API - and trains it on Colossus, its self-built GPU supercluster in Memphis (publicly described at 100K+ GPUs with stated plans to scale much further). Engineers join for the compute scale, the tiny-team-huge-blast-radius structure, and the speed of shipping. "AI engineer" at xAI means someone who can operate close to the metal - inference systems, training infrastructure, data pipelines, agent products - rather than someone who only orchestrates model APIs.
 
-Recent models: Grok 4.5 (July 2026), Grok 4.6 (August) and Grok 4.7 (September). Grok 4.6 and 4.7 have a 500K-token context, image input and reasoning effort up to xhigh, with higher per-token prices above 200K prompt tokens, and Grok 4.7 always returns encrypted reasoning in the Responses API. Grok 5 has not been released. SpaceX completed its acquisition of Cursor on 14 August 2026; Grok models built with SpaceXAI now ship in Cursor, Grok 4.7 was introduced on Cursor's blog, and its Fast variant is available only in Cursor and Grok Build, not the public API. Coding agents are clearly a strategic bet, so expect agent and coding-tool questions for product and post-training roles.
+Recent models: Grok 4.5 (July 2026), Grok 4.6 (August) and Grok 4.7 (September). Grok 4.6 and 4.7 have a 500K-token context, image input and reasoning effort up to xhigh, with higher per-token prices above 200K prompt tokens, and Grok 4.7 always returns encrypted reasoning in the Responses API. Grok 5 has not been released. SpaceX completed its acquisition of Cursor on 14 August 2026; Grok models built with SpaceXAI now ship in Cursor, Grok 4.7 was introduced on Cursor's blog, and its Fast variant is available only in Cursor and Grok Build, not the public API. Coding agents are clearly a strategic bet, so expect agent and coding-tool questions for product and post-training roles. On 30 November 2026 Cursor was rebranded as the Grok Build desktop app, with the Grok Build terminal client now using Cursor's agent harness, so coding-agent roles here may cover what used to be Cursor work.
 
 ## Roles & titles they hire
 
@@ -373,6 +373,7 @@ Company-specific moves:
 
 ## Sources
 
+- [Grok - Cursor is now Grok Build](https://grok.com/news/cursor-is-now-grok-build) (30 November 2026)
 - [Exponent - xAI Interview Process (candidate-verified writeup)](https://www.tryexponent.com/blog/xai-interview-process) - fetched July 2026
 - [Exponent - xAI Software Engineer interview guide](https://www.tryexponent.com/guides/xai-software-engineer-interview) - detail on the codebase-completion round (a large existing class, no tests or specs supplied) behind Q12 - consulted August 2026
 - [techinterview.org - xAI company interview guide](https://www.techinterview.org/companies/xai/) - fetched July 2026

@@ -1,6 +1,6 @@
 # ⚖️ Harvey - AI Engineer Interview Questions
 
-> **Last reviewed: November 2026.** Based only on public information - official pages, engineering blogs, technical reports, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
+> **Last reviewed: December 2026.** Based only on public information - official pages, engineering blogs, technical reports, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
 
 ## TL;DR
 
@@ -14,7 +14,7 @@
 
 ## Company context
 
-Harvey builds domain-specific AI for legal and professional services: an assistant grounded in a firm's own documents, Vault for storing and bulk-analysing large document sets, Knowledge for research across case law and regulatory sources, Contract Intelligence, an agent builder, and deep integrations into Word and the document management systems lawyers already live in. Harvey's site now cites 3,500+ law firms and in-house legal teams in 85+ countries, including 80+ Am Law 100 firms. On 9 September 2026 it raised $550M at a $15.5B valuation and, the same day, acquired Guardrails AI, an agent-security platform. In May 2026 Harvey reported 500+ prebuilt use-case agents live across practice areas, with Agent Builder in early access so firms can tailor those agents to their own knowledge and processes, and agents that output Word, PowerPoint, and Excel files rather than chat replies. Engineers want in because the constraints are genuinely hard: a 200-page credit agreement whose defined terms sit 150 pages from the clause you care about, an answer that is worthless unless every assertion links to a verifiable passage, and a client base for whom a confidentiality breach is a regulatory event. "AI engineer" here means applied LLM systems work - retrieval, agents, evals, inference plumbing, and the enterprise security envelope around them - in close partnership with in-house lawyers who write the rubrics and grade the outputs. Harvey also post-trains models on open-weight bases now: Tenet (August 2026) is a rank-64 LoRA on Kimi K3, trained with GSPO RL over about 1,750 rubric-graded legal environments with an LLM judge. Agent security is part of the stack too: an MCP policy engine that enforces policy outside the model (October 2026), plus the Guardrails AI acquisition. Playbook review was rebuilt as an orchestrator with parallel per-rule subagents (September 2026), and Harvey Graph (October 2026) combines a US case-law knowledge graph with a per-workspace context graph.
+Harvey builds domain-specific AI for legal and professional services: an assistant grounded in a firm's own documents, Vault for storing and bulk-analysing large document sets, Knowledge for research across case law and regulatory sources, Contract Intelligence, an agent builder, and deep integrations into Word and the document management systems lawyers already live in. Harvey's site now cites 3,500+ law firms and in-house legal teams in 85+ countries, including 80+ Am Law 100 firms. On 9 September 2026 it raised $550M at a $15.5B valuation and, the same day, acquired Guardrails AI, an agent-security platform. In May 2026 Harvey reported 500+ prebuilt use-case agents live across practice areas, with Agent Builder in early access so firms can tailor those agents to their own knowledge and processes, and agents that output Word, PowerPoint, and Excel files rather than chat replies. Engineers want in because the constraints are genuinely hard: a 200-page credit agreement whose defined terms sit 150 pages from the clause you care about, an answer that is worthless unless every assertion links to a verifiable passage, and a client base for whom a confidentiality breach is a regulatory event. "AI engineer" here means applied LLM systems work - retrieval, agents, evals, inference plumbing, and the enterprise security envelope around them - in close partnership with in-house lawyers who write the rubrics and grade the outputs. Harvey also post-trains models on open-weight bases now: Tenet (August 2026) is a rank-64 LoRA on Kimi K3, trained with GSPO RL over about 1,750 rubric-graded legal environments with an LLM judge. Agent security is part of the stack too: an MCP policy engine that enforces policy outside the model (October 2026), plus the Guardrails AI acquisition. Playbook review was rebuilt as an orchestrator with parallel per-rule subagents (September 2026), and Harvey Graph (October 2026) combines a US case-law knowledge graph with a per-workspace context graph. Its engineering blog has been unusually concrete since November 2026, with write-ups on fine-tuning retrieval models, agentic patent retrieval, spreadsheet understanding and post-training US open-weight models.
 
 ## Roles & titles they hire
 
@@ -508,6 +508,38 @@ Start from the assumption that the model can be talked into anything, so **polic
 
 </details>
 
+### 16. Post-training raised your legal benchmark score sharply, but lawyers show no preference for the new model and contract-extraction F1 fell. Do you ship it?
+
+<details><summary><b>Answer</b></summary>
+
+Not as a general replacement. Those three results are consistent with each other: the model got better at satisfying the rubric it was trained on, which is not the same as getting better at everything lawyers use it for.
+
+This mirrors a published result. In November 2026 Harvey applied its Tenet recipe (asynchronous RL on LoRA adapters, with an LLM judge scoring against expert rubrics) to several open-weight models. Task completion rose, in one case by 58%. For some models lawyers strongly preferred the trained version, for others there was no significant change, and F1 on a public contract-extraction benchmark dropped by 2.4 to 9.4 points across the models.
+
+**Why the numbers diverge:**
+
+- **Rubric versus preference.** A rubric rewards covering required items. A lawyer also cares about concision, judgement about what matters, and tone. Once a model is already good at coverage, more coverage is not felt as better.
+- **Forgetting.** Training on long agentic tasks moves weights that short, exact extraction relied on.
+- **Length.** Longer reasoning can lift completion by itself. Check whether the gain survives at an equal token budget.
+- **Judge exploitation.** The policy may have learned what the judge likes.
+
+**What I would check before deciding:**
+
+1. Score a held-out set with lawyers rather than the training judge, and look at cases where the two disagree.
+2. Break down the extraction loss. Is it wrong spans, missing clauses or a formatting change that the scorer penalises? The last is cheap to fix.
+3. Compare at matched cost and latency.
+4. Look for regressions by practice area, since averages hide them.
+
+**Ship by task.** Serve the adapter on the agentic workflows where it wins, and keep the base model for extraction. LoRA makes this practical, because both can run on the same base weights.
+
+**For the next training run:** add extraction tasks to the mix as a guard against forgetting, include a penalty for excess length, add preference data from lawyers alongside the rubric, and choose checkpoints on a set that includes the capabilities you must not lose. Make that regression set a release gate.
+
+I would present it to the product team as "better at finishing long tasks, worse at pulling fields", with the routing that follows. One headline score would mislead them.
+
+**Follow-ups:** Lawyers prefer the older model on tone but the new one misses fewer issues: who decides? How would you detect judge exploitation early in training? How large would the preference study need to be to call "no change" a finding?
+
+</details>
+
 ## How to prepare
 
 **Repo topics, in priority order:**
@@ -532,6 +564,8 @@ Start from the assumption that the model can be talked into anything, so **polic
 6. **Have a view on why legal.** The director conversation reportedly probes genuine interest in the domain and Harvey's approach. "I want to work on LLMs" is a weak answer at a company whose differentiation is domain depth.
 
 ## Sources
+
+- Harvey engineering posts, November to December 2026: [fine-tuning retrieval models](https://www.harvey.ai/blog/fine-tuning-retrieval-models-for-legal-research), [agentic patent retrieval](https://www.harvey.ai/blog/how-we-built-agentic-retrieval-for-patent-research), [Excel understanding](https://www.harvey.ai/blog/building-excel-understanding-for-harveys-agents) and [post-training US open-weight models](https://www.harvey.ai/blog/applying-the-harvey-tenet-training-recipe-to-us-open-weight-models)
 
 - [Harvey - Careers](https://www.harvey.ai/careers) (fetched August 2026; company values and benefits)
 - [Harvey - Homepage](https://www.harvey.ai/) (customer counts, checked November 2026)
