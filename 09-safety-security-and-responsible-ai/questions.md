@@ -1,6 +1,6 @@
 # Safety, Security & Responsible AI - Interview Questions
 
-58 questions: 14 basic, 21 intermediate, 23 advanced.
+60 questions: 14 basic, 21 intermediate, 25 advanced.
 
 > **On the diagrams: drawing is optional.** Some answers include a small sketch you could
 > reproduce on a whiteboard or in a shared doc. You never have to draw anything to score well,
@@ -914,21 +914,21 @@ In a review I would run the lethal trifecta test first, then walk the agent's ca
 
 </details>
 
-### 34. The EU AI Omnibus is now law. For a company shipping a customer chatbot, an image generator and a CV-screening tool in the EU, which obligations apply today, which from 2 December 2026, and which from 2 December 2027?
+### 34. The EU AI Omnibus is now law. For a company shipping a customer chatbot, an image generator and a CV-screening tool in the EU, which obligations apply today, which of them only started on 2 December 2026, and which arrive on 2 December 2027?
 
 <details><summary><b>Answer</b></summary>
 
 The anchor date is 27 July 2026, when the AI Omnibus (Regulation (EU) 2026/1744) entered into force and settled the timetable that had been under negotiation. I would split the answer by product, and say up front that scope questions go to legal: the engineering job is knowing which systems need which evidence by when.
 
-**Already applying (November 2026).**
+**Applying since before December 2026.**
 
 - **Prohibited practices** have applied since February 2025, along with an AI literacy duty that the Omnibus simplified.
 - **Article 50 transparency duties** have applied since 2 August 2026. The chatbot must tell people they are dealing with an AI. The image generator's provider must mark outputs in a machine-readable way. Deployers must label deepfakes, and AI-generated text published on matters of public interest. The voluntary Code of Practice on transparency of AI-generated content was finalised in June 2026, and the Commission's Article 50 guidelines followed in July. Optional EU icons exist, but the Commission says using them does not by itself establish compliance.
 - **General-purpose model obligations** sit with whoever provides the underlying model. They have applied since August 2025, and the Commission's enforcement powers, including fines, began on 2 August 2026. If you build on a third-party model, ask for its documentation now. You will need it for your own high-risk file later.
 
-**From 2 December 2026.**
+**Applying since 2 December 2026.**
 
-- **Legacy marking deadline.** Providers of generative systems already on the market before 2 August 2026 have until 2 December 2026 to meet Article 50(2) marking. If the image generator launched earlier, this is your real deadline.
+- **Legacy marking deadline.** Providers of generative systems already on the market before 2 August 2026 had until 2 December 2026 to meet Article 50(2) marking. That grace period is over, so an older image generator without machine-readable marking is now out of compliance.
 - **New prohibitions** on AI systems that generate non-consensual intimate imagery or CSAM. For the image generator this is not a labelling question. You need safeguards strong enough, and evidenced well enough, that legal can say the system is not one of those. That means classifier coverage, red-team results and abuse monitoring you can show a regulator.
 
 **From 2 December 2027.**
@@ -1363,7 +1363,7 @@ flowchart TD
 
 <details><summary><b>Answer</b></summary>
 
-The first thing I would say is that CV screening is an Annex III high-risk use under the EU AI Act, so this is not a best-effort fairness exercise, it carries obligations: risk management, data governance, technical documentation, automatic logging, human oversight, accuracy and robustness, and conformity assessment. The AI Omnibus (Regulation (EU) 2026/1744, in force since 27 July 2026) moved the Annex III application date from August 2026 to 2 December 2027. Confirm scope with legal, but design for the obligations now because retrofitting them is far more expensive. In the US the hooks are Title VII and the four-fifths rule as a rough adverse-impact screen, NYC Local Law 144's bias audits, and a growing set of state rules such as California's 2026 requirement that a person review AI-driven discipline and termination decisions. Federal policy is pushing to preempt state AI laws (EO 14365), so check current status per state.
+The first thing I would say is that CV screening is an Annex III high-risk use under the EU AI Act, so this is not a best-effort fairness exercise, it carries obligations: risk management, data governance, technical documentation, automatic logging, human oversight, accuracy and robustness, and conformity assessment. The AI Omnibus (Regulation (EU) 2026/1744, in force since 27 July 2026) moved the Annex III application date from August 2026 to 2 December 2027. Confirm scope with legal, but design for the obligations now because retrofitting them is far more expensive. In the US the hooks are Title VII and the four-fifths rule as a rough adverse-impact screen, NYC Local Law 144's bias audits, and a growing set of state rules such as California's 2026 requirement that a person review AI-driven discipline and termination decisions, and Colorado's SB 26-189, which replaces the state's 2024 AI Act from 1 January 2027 with disclosure and record-keeping duties for automated tools that materially influence consequential decisions. Federal policy is pushing to preempt state AI laws (EO 14365), so check current status per state.
 
 **Measurement, and its central awkwardness.** You need protected attributes to measure disparity and you often may not collect them. The usual resolution is a separately-governed evaluation dataset with restricted access, or imputation with documented caveats. Metrics: selection-rate parity (adverse impact ratio), equalised odds, calibration within groups. Name the impossibility result: except in degenerate cases these cannot be satisfied simultaneously (Kleinberg et al., Chouldechova). So you choose the one matching the harm you care about, and you write down why. A candidate who claims they will make the system fair on all metrics has not read the literature.
 
@@ -1708,5 +1708,77 @@ flowchart TD
 ```
 
 **Follow-ups:** Product wants previews to fetch live data from an API: how do you allow that without reopening the hole? How would you find every postMessage listener in a large frontend, including ones added at runtime? What would you test before shipping a new embeddable widget next to the preview?
+
+</details>
+
+### 59. You share agent traces with an inference vendor through a storage bucket. The vendor leaks the access key. Walk me through the blast radius, and what you would have done differently.
+
+<details><summary><b>Answer</b></summary>
+
+Start with what the key could read, then what that data could unlock. The second step is the one teams miss. Agent traces are not ordinary logs: they contain source code, file contents, command output and, very often, credentials that someone pasted or a tool printed.
+
+This is close to a real case. Cursor's November 2026 post-mortem describes an access key it had issued to an inference vendor being exposed by that vendor. The attacker copied coding-agent traces from a read-only bucket, found unredacted credentials inside some of them, and used those to reach several SaaS tools. A separate stolen credential was then used to place malicious copies of a popular extension in the marketplace cache for about 11 hours. The key was read-only. It did not matter.
+
+**First hours:**
+
+1. Revoke the vendor's key and cut its access to every shared dataset, not just that bucket.
+2. Pull access logs to establish which objects were read and when.
+3. Scan those objects for secrets, and treat each as compromised: rotate it, then check the logs of whatever it opens. Repeat until a round finds nothing new.
+4. Check your distribution channels (packages, extensions, build caches) for changes, because reaching users is the next prize.
+5. Tell affected customers what was exposed and what to rotate. Uninstalling a malicious extension may not be enough if it already ran.
+
+**What I would have done differently:**
+
+- **Share less.** Does the vendor need raw traces, or a filtered and sampled set? Is there a retention limit? Data from 2025 sitting in a bucket in late 2026 is risk with no benefit.
+- **Redact before writing,** not before sharing. Scan for secrets at ingestion and drop what matches. Assume some get through.
+- **Replace static keys.** Use short-lived credentials tied to the vendor's workload identity, with network restrictions and scope limited to a prefix.
+- **Separate the trust zones.** A credential found in a trace should not open internal tools. Require device-bound or phishing-resistant sign-in, and keep production apart.
+- **Detect it.** Alert on bulk reads and unusual locations, and plant canary credentials in the traces so that using one raises an alarm.
+- **Sign and verify what you distribute,** so a poisoned cache fails closed.
+
+**For users,** the lesson is data minimisation as a product feature. Cursor said prompts and code from Privacy Mode sessions were not affected. Data you never keep cannot leak.
+
+**Worth sketching.** Optional. Drawing the chain shows that each hop was a credential stored somewhere it did not need to be.
+
+```mermaid
+flowchart LR
+    V["Vendor leaks<br/>access key"] --> B["Read-only bucket<br/>of agent traces"]
+    B --> S["Unredacted secrets<br/>inside traces"]
+    S --> T["Internal SaaS tools"]
+    T --> D["Distribution channel"]
+    D --> U["User machines"]
+```
+
+**Follow-ups:** How would you find secrets that do not match any known pattern? The vendor says it needs raw traces to debug quality: what do you offer? How do you test that your canary credentials would actually fire?
+
+</details>
+
+### 60. Your coding agent runs commands on the developer's own laptop. Would you use an operating-system sandbox instead of a container or VM, and what does it still leave exposed?
+
+<details><summary><b>Answer</b></summary>
+
+For a local coding agent I would usually pick the operating-system sandbox. Developers need their own toolchain, files and shell, and a container that lacks them gets switched off within a week. A control that people leave on beats a stronger one they disable. For untrusted code, multi-tenant systems or long unattended runs, I would move to a VM.
+
+**How it works.** The agent process stays outside and each command it launches is confined. OpenAI's November 2026 description of the Codex sandbox is a good reference: Seatbelt profiles that deny by default on macOS, and on Linux bubblewrap for file-system and namespace isolation plus seccomp to filter network system calls. Network access goes through a proxy that applies domain rules. By default, commands can write in the workspace, can read broadly, and have no network.
+
+**What it still leaves exposed:**
+
+- **Broad reads.** If commands can read the home directory, they can read SSH keys and cloud credentials. With no network that is contained. Turn on the network and you have an exfiltration path. Deny known secret locations, and treat network and read access as one decision.
+- **Deferred execution.** This is the subtle one. A command can write to `node_modules`, a Makefile or a test file inside the workspace, all of which is allowed. Later the developer runs the build outside the sandbox and the payload runs with full rights. Make hooks, `.git` and agent configuration read-only, and show changes to anything that executes.
+- **Allowed domains.** A wildcard rule or a permitted code host is still a way out, since data can leave in a request to an allowed site. So can DNS if it is not restricted.
+- **Rules evaluated once.** If deny patterns are expanded at launch, a matching file created afterwards is not covered.
+- **Other processes.** Local MCP servers may run outside the sandbox with the user's full rights. That is often the widest gap.
+- **The kernel.** It is shared, so a local privilege bug defeats it.
+
+**What I would build around it:**
+
+1. No network by default, opened per domain and per task.
+2. Short-lived, narrow credentials handed to specific tools, never left in the environment.
+3. A clear prompt when a command needs to leave the sandbox, stating why. If it happens constantly, people stop reading, so fix the default profile.
+4. A test suite of escape attempts run on every release and each supported operating system: read a planted key, write outside the workspace, reach a blocked host, modify a git hook.
+
+**Say this in the interview:** the sandbox limits what one command can do. It does not decide whether the agent's change is safe to merge. That still needs review and CI in a clean environment.
+
+**Follow-ups:** How would you support a test suite that needs a local database and network access? Which of these gaps does a VM close, and which remain? How do you roll out a stricter default without breaking thousands of developers?
 
 </details>

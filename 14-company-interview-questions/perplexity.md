@@ -1,6 +1,6 @@
 # 🔍 Perplexity - AI Engineer Interview Questions
 
-> **Last reviewed: November 2026.** Based only on public information - official pages, engineering blogs, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
+> **Last reviewed: December 2026.** Based only on public information - official pages, engineering blogs, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
 
 ## TL;DR
 
@@ -434,6 +434,34 @@ sequenceDiagram
 
 </details>
 
+### 15. Instead of routing each task to a cheap or an expensive model, you let a strong model lead and hand pieces to a cheap one. Why can that beat a router, and where does it go wrong?
+
+<details><summary><b>Answer</b></summary>
+
+A router decides once, from the prompt, before anything is known about the work. A lead model decides during the task, when it has seen the files and the search results and can tell that "extract these 40 fields" is easy and "decide which source is right" is not. Most long tasks are a mix, so splitting them beats labelling the whole thing.
+
+Perplexity's December 2026 experiment gives numbers. Across 158 tasks from three benchmarks, a strong lead with a cheap partner scored 53.1% at $3.32 a task. The strong model alone scored 53.0% at $6.32, and two routers limited to the same two models scored around 41% at about $7. These are vendor results on their own setup, so I would treat them as a reason to test, not as settled.
+
+**How I would build it:**
+
+- The lead writes a brief: goal, inputs, constraints, expected output, how it will be checked.
+- The partner runs its own tool loop in a shared workspace and returns a short report plus files.
+- The lead verifies before using the result. Verification has to be cheaper than doing the work, which is the test for whether a piece should be delegated at all.
+
+**Where it goes wrong:**
+
+- **The wrong model leads.** With the roles reversed, the score fell to 33.5%. Planning and checking need the stronger model.
+- **Pushing delegation too hard.** A stronger instruction to delegate cut cost, and on one benchmark dropped the pass rate from 63.5% to 38.1%. Tune against quality, not cost alone.
+- **Cache loss.** While the partner works, the lead's cached prefix can expire, and you pay for the whole context again. In the same study, keeping it warm cost $0.12 a task and cut total cost by 36% on one benchmark.
+- **Handoff format.** A short note saved money in one direction and hurt quality in the other, so test note against full history for your pair.
+- **Small tasks.** Writing a brief and checking a result is overhead. Below a certain size the lead should just do it.
+
+**How I would evaluate it:** cost per successful task against three baselines (strong alone, cheap alone, router), with several runs per task because agent results are noisy. Then split failures into bad brief, bad execution and missed verification, since each has a different fix.
+
+**Follow-ups:** How does the lead decide that a result is good enough without redoing the work? What changes with five partners in parallel? When would you still keep a router in front?
+
+</details>
+
 ## How to prepare
 
 Priority order for this repo, given Perplexity's focus:
@@ -455,6 +483,8 @@ Company-specific moves:
 - **Skim their blog posts** on the Sonar models and pplx-api for how they talk about serving and model choices, and be ready to discuss the answer-engine competitive landscape (Google AI Overviews/AI Mode, ChatGPT search) in engineering terms.
 
 ## Sources
+
+- Perplexity, December 2026: [Collaboration beats routing](https://www.perplexity.ai/hub/blog/collaboration-beats-routing) and [Code Mode in the Agent API](https://www.perplexity.ai/hub/blog/introducing-code-mode-in-the-agent-api)
 
 - [Perplexity - official interview guide](https://www.perplexity.ai/hub/careers/interview-guide) (loop stages, team matching during the onsite, two-week response time after application review, AI-usage knowledge required; no rule on AI tools in interviews)
 - [Perplexity - careers page](https://www.perplexity.ai/hub/careers)

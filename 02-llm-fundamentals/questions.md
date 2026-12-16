@@ -1,6 +1,6 @@
 # LLM & Transformer Fundamentals - Interview Questions
 
-68 questions: 18 basic, 27 intermediate, 23 advanced.
+69 questions: 18 basic, 27 intermediate, 24 advanced.
 
 > **On the diagrams: drawing is optional.** Some answers include a small sketch you could
 > reproduce on a whiteboard or in a shared doc. You never have to draw anything to score well,
@@ -1167,7 +1167,7 @@ First, know which control you have, because they behave differently:
 - A trained control token or effort level the model was RL'd to respect, which is a soft budget it plans around and degrades gracefully.
 - A prompt hint like "think briefly", which models follow unreliably.
 
-As of late 2026 the major APIs have converged on the second kind. Claude uses adaptive thinking steered by effort (low to max) and rejects manual `budget_tokens` on recent models; Gemini replaced `thinking_budget` with `thinking_level`; GPT-6 uses reasoning effort. "Off" is not always on the menu either: thinking is always on for Claude Opus 5.5 and Fable 5.1, and GPT-6 Astra's effort starts at low, so the fast path for trivial traffic may have to be a different model rather than the same model with thinking disabled. Explicit token budgets survive mainly on older open-weight models.
+As of late 2026 the major APIs have converged on the second kind. Claude uses adaptive thinking steered by effort (low to max) and rejects manual `budget_tokens` on recent models; Gemini replaced `thinking_budget` with `thinking_level`; GPT-6 uses reasoning effort. "Off" is not always on the menu either: thinking is always on for Claude Opus 5.5 and the Fable 5 line, and effort starts at low on OpenAI's Astra models and GPT-6.2 Sol, so the fast path for trivial traffic may have to be a different model rather than the same model with thinking disabled. Explicit token budgets survive mainly on older open-weight models.
 
 What I do:
 
@@ -1464,7 +1464,7 @@ In the LLM world, two regimes:
 - **Logit/white-box distillation**: requires teacher logits, so teacher weights must be accessible (your own model, or open weights). Token-level KL on shared vocabulary; richest signal, most infrastructure.
 - **Sequence-level / black-box distillation**: generate outputs from the teacher and SFT the student on them - no logits needed, works through an API-shaped boundary. This is by far the dominant mode today: frontier labs distill their flagship internal models into the -mini/-flash/-haiku serving tiers, and the open ecosystem trains small models on synthetic data from large ones. DeepSeek-R1's release made the pattern vivid: R1-generated reasoning traces fine-tuned into Qwen and Llama models produced small models with strong reasoning - **reasoning distillation** (student imitates the teacher's chain of thought, not just final answers) turned out to transfer capability remarkably well, and much more cheaply than running RL on the small model directly.
 
-Why it beats training small models from scratch: the teacher acts as a data engine and curriculum - its outputs are cleaner, more consistent, and better-formatted than raw web text, so the student reaches quality per parameter that its own scale couldn't extract from raw data. Combined with overtraining (question 44), it's how modern small models got so good.
+Why it beats training small models from scratch: the teacher acts as a data engine and curriculum - its outputs are cleaner, more consistent, and better-formatted than raw web text, so the student reaches quality per parameter that its own scale couldn't extract from raw data. Combined with overtraining beyond the compute-optimal point, it's how modern small models got so good.
 
 Limits and caveats: the student inherits the teacher's errors, biases, and style ceiling - you generally can't distill *past* the teacher; coverage gaps in generated data become student blind spots; quality/diversity filtering of teacher outputs is most of the actual engineering; and most commercial API terms prohibit distilling their outputs into competing models - the legal/ToS dimension is a real consideration, and a reason labs restrict logprob exposure.
 
@@ -1844,5 +1844,34 @@ How it changes the decision:
 The failure mode interviewers are probing for is "it is on Hugging Face, so we can use it". Weights being downloadable says nothing about what you are allowed to sell with them.
 
 **Follow-ups:** How would you encode licence constraints in a model gateway so a restricted model never serves the wrong traffic? Does fine-tuning or distilling a restricted model change the licence status of the result? At what point would you pay for a commercial licence rather than move to the Apache sibling?
+
+</details>
+
+### 69. A recent open model has 35B total parameters, 3B active, and another 20B in an n-gram embedding table. What is that table doing, and why is it nearly free at inference time?
+
+<details><summary><b>Answer</b></summary>
+
+An ordinary embedding table has one row per token. An n-gram table has rows for short runs of tokens, so a common pair or triple such as a name, an idiom or an API call gets its own learned vector. Qwen4-35B-A3B (December 2026, Apache 2.0) is the public example: about 10 million entries keyed on bigrams and trigrams, injected at layer 2, on top of a 35B mixture-of-experts model.
+
+**Why it helps.** Early layers in a transformer spend effort recognising that a sequence of tokens forms one unit. A lookup does that directly. It moves memorised local knowledge out of weights that must be multiplied on every token and into a table that is only read.
+
+**Why it is cheap.** Cost depends on what a token touches, not on what is stored:
+
+- **Compute:** a dense layer uses all its weights for every token. A lookup reads a handful of rows, whatever the table size.
+- **Bandwidth:** decode speed is usually limited by the bytes read per token. A few rows are negligible next to 3B active parameters.
+- **Placement:** because access is sparse, the table can plausibly live in host memory rather than on the accelerator. The model card claims no extra compute or accelerator memory overhead.
+
+That makes it a close relative of mixture-of-experts. Both grow total parameters without growing active ones. MoE routes by learned gating. The n-gram table routes by exact key, so there is no router to train or balance.
+
+**What I would check before relying on it.**
+
+- **Headline size.** The repository shows about 57B parameters (35B, the 20B table and a 2B multi-token prediction module). Disk, download and load time follow the 57B. Throughput follows the 3B.
+- **Serving support.** If the engine puts the table in GPU memory, the saving disappears. If it sits in host memory, look at lookup latency at high batch sizes.
+- **Coverage.** A fixed set of keys favours the languages and domains it was built on. Test rare languages, new product names and code with unusual identifiers separately.
+- **Fine-tuning.** Rows that your data never touches get no gradient, so decide whether to freeze the table.
+
+I would say clearly that the card describes the mechanism only briefly, so the reasoning about why it works is mine, not the authors'.
+
+**Follow-ups:** How would you test whether the table, rather than the extra training, produced the gain? Why might an n-gram table interact badly with a tokenizer change? Compare this with retrieval: what can each store that the other cannot?
 
 </details>

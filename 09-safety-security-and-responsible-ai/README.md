@@ -86,7 +86,7 @@ Confident fabrication burns users (lawyers have been sanctioned for filing fabri
 
 ## Interview questions
 
-See [questions.md](questions.md) - **58 questions** with answers, from injection basics to full secure-agent design.
+See [questions.md](questions.md) - **60 questions** with answers, from injection basics to full secure-agent design.
 
 ## Red flags interviewers watch for
 

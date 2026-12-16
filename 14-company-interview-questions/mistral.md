@@ -1,6 +1,6 @@
 # 🌬️ Mistral AI - AI Engineer Interview Questions
 
-> **Last reviewed: November 2026.** Based only on public information - official pages, engineering blogs, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
+> **Last reviewed: December 2026.** Based only on public information - official pages, engineering blogs, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
 
 ## TL;DR
 
@@ -306,6 +306,8 @@ Company-specific moves:
 - **Refresh practical pair-programming hygiene** - reported screens involve refactoring and collaborative coding, so practise thinking aloud and reading unfamiliar code fast.
 
 ## Sources
+
+- [Mistral - Keyrings and TextOrca watermarking](https://mistral.ai/news/keyrings-textorca-watermark/) and [content authenticity tools](https://mistral.ai/news/content-authenticity/) (December 2026) - text watermarking served under speculative decoding, useful for provenance questions
 
 - [Mistral AI careers page](https://mistral.ai/careers/) - official process skeleton (intro conversations, 2-5 technical exercises, values conversation, reference checks) and published values
 - [Mistral AI job board (Ashby)](https://jobs.ashbyhq.com/mistral.ai) - role titles, new role families, and locations cited above (the older Lever board no longer resolves)

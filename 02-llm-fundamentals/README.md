@@ -140,7 +140,7 @@ The model outputs logits z; sampling shapes them. **Temperature** rescales befor
 
 ## Interview questions
 
-**[questions.md](questions.md)** - 68 questions with answers: 13 basic, 16 intermediate, 12 advanced.
+**[questions.md](questions.md)** - 69 questions with answers: 13 basic, 16 intermediate, 12 advanced.
 
 ## Red flags interviewers watch for
 

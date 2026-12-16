@@ -1,6 +1,6 @@
 # 🎙️ ElevenLabs - AI Engineer Interview Questions
 
-> **Last reviewed: November 2026.** Based only on public information - official pages, engineering blogs, technical reports, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
+> **Last reviewed: December 2026.** Based only on public information - official pages, engineering blogs, technical reports, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
 
 ## TL;DR
 
@@ -192,7 +192,7 @@ Treat this as defence in depth, because a single control will be bypassed. Eleve
 
 **After the fact: detection and traceability.** A public classifier that answers "did this come from us", and per-account traceability so a flagged sample maps to the generating account. Both have real limits worth stating in an interview: watermarks degrade under aggressive re-encoding and re-recording through the air, classifiers have false positives that matter enormously when the accusation is fraud, and metadata is stripped by most platforms. So detection supports investigation, it does not replace upstream controls.
 
-**This is now compliance work, not only trust and safety.** EU AI Act Article 50 marking of synthetic content, audio included, has applied since 2 August 2026, with providers of systems already on the market given until 2 December 2026; a final Code of Practice (June 2026) and Commission guidelines (July 2026) support it. In California, AB 2713 and SB 1000 (signed 30 September 2026) strengthen the AI Transparency Act on keeping watermarks in place and giving access to provenance metadata. Expect follow-ups on watermark robustness to re-encoding and on how you would expose detection to third parties at scale.
+**This is now compliance work, not only trust and safety.** EU AI Act Article 50 marking of synthetic content, audio included, has applied since 2 August 2026, and the grace period for systems already on the market ended on 2 December 2026; a final Code of Practice (June 2026) and Commission guidelines (July 2026) support it. In California, AB 2713 and SB 1000 (signed 30 September 2026) strengthen the AI Transparency Act on keeping watermarks in place and giving access to provenance metadata. Expect follow-ups on watermark robustness to re-encoding and on how you would expose detection to third parties at scale.
 
 **Operationally:** red-team before release, human review queues, user reporting, and a law-enforcement escalation path.
 
@@ -470,6 +470,8 @@ Run the same suite against the customer's existing cascade so the comparison is 
 6. **Confirm location scope with your recruiter early.** The board is global but at least one public account describes a role narrowing to San Francisco late in the process.
 
 ## Sources
+
+- [ElevenLabs - Kotoba is joining ElevenLabs](https://elevenlabs.io/blog/kotoba) (November 2026)
 
 - [ElevenLabs - Careers](https://elevenlabs.io/careers) (fetched August and November 2026; interview-process FAQ, open-position count, hiring philosophy)
 - [ElevenLabs - Open positions](https://elevenlabs.io/careers/positions) (fetched August 2026; role titles and locations above)

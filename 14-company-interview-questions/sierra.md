@@ -1,6 +1,6 @@
 # 🏔️ Sierra - AI Engineer Interview Questions
 
-> **Last reviewed: November 2026.** Based only on public information - official pages, engineering blogs, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
+> **Last reviewed: December 2026.** Based only on public information - official pages, engineering blogs, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
 
 ## TL;DR
 
@@ -10,11 +10,11 @@
 - The company's entire engineering culture is **agent reliability**: they invented τ-bench and the pass^k reliability metric, and their "Agent Development Life Cycle" doctrine (declarative guardrails, immutable releases, conversation simulation as regression tests) is the intellectual backdrop for every technical conversation.
 - Languages: Python and TypeScript dominate; Agent Engineer tracks reportedly lean on **TypeScript/React** for the debugging round. Interviews are conducted in-person at their offices - the culture is explicitly in-person-first, and the careers page still states this as of November 2026.
 - New in 2026: **Ghostwriter**, Sierra's "agent-building agent", generates and edits customer agents from plain-English instructions, SOPs and transcripts, and runs simulations on every change. Expect agent-builder and meta-agent reliability to surface in design conversations, and note the Agent Engineer track now splits by industry vertical (reported, varies).
-- Late 2026 widens the design surface: **Horizon** (long-running agents that work a goal over days, weeks or months), a **Compliance Console** for outbound contact rules, **Poppy** (a draft protocol for consumers' personal agents acting with businesses), the **Anon** acquisition (agents acting on websites with no API), and new voice benchmarks, **tau-i18n** (multilingual) and **tau-Entity** (detail capture). Expect long-horizon, outbound, identity and voice-evaluation questions.
+- Late 2026 widens the design surface: **Horizon** (long-running agents that work a goal over days, weeks or months), a **Compliance Console** for outbound contact rules, **Poppy** (a draft protocol for consumers' personal agents acting with businesses), the **Anon** acquisition (agents acting on websites with no API), and new voice benchmarks, **tau-i18n** (multilingual) and **tau-Entity** (detail capture). Expect long-horizon, outbound, identity and voice-evaluation questions. December added **Browser Tasks** (scripted or agentic browser work in isolated cloud browsers), **Unity** (build Sierra agents from any coding harness, with simulations run in CI) and a public argument for one agent with well-managed context over a multi-agent org chart.
 
 ## Company context
 
-Sierra (founded 2023 by Bret Taylor, former Salesforce co-CEO and OpenAI board chair, and Clay Bavor, former Google VP) builds customer-facing conversational AI agents - chat, voice and email - for brands, on top of its Agent OS platform, Agent SDK, Agent Studio, Experience Manager tooling, and Ghostwriter, an agent that builds and tunes other agents from natural-language descriptions. It is one of the fastest-scaling applied-AI companies (reported valuation moved from ~$10B in September 2025 to over $15B after a $950M raise in May 2026; on 30 October 2026 Sierra said it had passed $400M in ARR, adding more than $150M in Q3 alone, and that it works with almost half of the Fortune 50; figures move fast, verify current numbers), with offices in San Francisco, New York, Atlanta, London, Singapore, Tokyo, Paris, Madrid, Toronto, Munich, and Sydney. "AI engineer" at Sierra means **agent engineering**: building production conversational agents that take real actions (refunds, rebookings, order changes) reliably, plus the platform underneath - it is applied product engineering with an evals-heavy reliability culture, not model research (though Sierra does have a research arm, best known for τ-bench).
+Sierra (founded 2023 by Bret Taylor, former Salesforce co-CEO and OpenAI board chair, and Clay Bavor, former Google VP) builds customer-facing conversational AI agents - chat, voice and email - for brands, on top of its Agent OS platform, Agent SDK, Agent Studio, Experience Manager tooling, and Ghostwriter, an agent that builds and tunes other agents from natural-language descriptions. It is one of the fastest-scaling applied-AI companies (valuation moved from ~$10B in September 2025 to over $15B in May 2026 and $30B after a $1.75B Series F in November 2026; on 30 October 2026 Sierra said it had passed $400M in ARR, adding more than $150M in Q3 alone, and that it works with almost half of the Fortune 50; figures move fast, verify current numbers), with offices in San Francisco, New York, Atlanta, London, Singapore, Tokyo, Paris, Madrid, Toronto, Munich, and Sydney. "AI engineer" at Sierra means **agent engineering**: building production conversational agents that take real actions (refunds, rebookings, order changes) reliably, plus the platform underneath - it is applied product engineering with an evals-heavy reliability culture, not model research (though Sierra does have a research arm, best known for τ-bench).
 
 ## Roles & titles they hire
 
@@ -320,6 +320,36 @@ Because errors compound. If fields are independent, three at 75% gives 0.75^3, a
 
 </details>
 
+### 16. More and more inbound calls to your voice agent come from other AI agents. How do you detect them, and what should your agent do once it knows?
+
+<details><summary><b>Answer</b></summary>
+
+Start with why it matters, because the caller may be perfectly legitimate. A clinic's agent checking insurance benefits is doing real work. The problem is volume and cost: a machine can call all day, hold a line for an hour and reach a human representative who then spends twenty minutes talking to software.
+
+**Detect from two signals, because either one alone misses cases.**
+
+- **Audio:** synthetic-voice classifiers score the call as it runs. They weaken as voices improve and over compressed phone lines.
+- **Transcript:** the caller announces itself, repeats a set script, answers with odd regularity or reads out structured data.
+
+Sierra's December 2026 write-up supports using both. At one payer, more than a third of the AI callers caught in the first week were found from the transcript, not the audio. On a review of about 1,300 production calls, it reported 99% precision when flagging and 95% of AI callers caught.
+
+**Set the threshold from the cost of each error.** Calling a real person a bot is far worse than missing a bot, and the people most at risk are those with speech impairments, strong accents or assistive speech devices. So demand high precision, keep the conversation going until evidence accumulates, and never end a call on audio alone. Measure false positives separately for those groups.
+
+**Then act by policy, not by reflex:**
+
+1. **Tag and continue.** The default. Serve the request with the same identity checks as anyone else.
+2. **Keep it away from human queues.** This is where most of the saving is. Sierra reports the share of AI calls reaching a representative falling from about 50% to under 20%.
+3. **Offer a better door.** Point approved partners to an API or an agent-to-agent channel.
+4. **End the call** only for clear abuse.
+
+**Detection is not authentication.** Knowing the caller is a machine says nothing about whom it represents. Require the same proof of authority and log who the agent claimed to act for. A caller that identifies itself honestly should be treated better than one that hides, or you teach everyone to hide.
+
+**Roll out in shadow mode.** Tag without acting, have people review a sample, and turn on transfer blocking only when precision holds on your own traffic.
+
+**Follow-ups:** A caller uses a synthetic voice because they cannot speak: what does your system do? How will you notice when a new voice model defeats the audio signal? What would you need to see before accepting a partner agent's word for who it represents?
+
+</details>
+
 ## How to prepare
 
 **Repo topics, in priority order:**
@@ -341,6 +371,8 @@ Because errors compound. If fields are independent, three at 75% gives 0.75^3, a
 5. Talk to deployed Sierra agents in the wild - several large consumer brands publicly use Sierra (their site lists customers) - and try to break them politely. Come with real observations about what's good and where the seams show. Get comfortable in TypeScript/React as well as Python if you're targeting Agent Engineer tracks.
 
 ## Sources
+
+- Sierra blog, November to December 2026: [Series F](https://sierra.ai/blog/series-f-30b), [Ship the experience, not the org chart](https://sierra.ai/blog/ship-the-experience-not-the-org-chart), [When agents call agents](https://sierra.ai/blog/ai-agent-call-detection), [Unity](https://sierra.ai/blog/unity) and [Browser Tasks](https://sierra.ai/blog/browser-tasks)
 
 - [Sierra - The AI-native interview (official engineering blog)](https://sierra.ai/blog/the-ai-native-interview)
 - [Sierra - Careers page](https://sierra.ai/careers)

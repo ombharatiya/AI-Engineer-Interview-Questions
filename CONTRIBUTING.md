@@ -39,6 +39,7 @@ Rules:
 
 - The blank lines after `<summary>` and before `</details>` are **required** - GitHub won't render Markdown inside `<details>` without them.
 - Number questions sequentially across the whole file (1..N, never reset per section).
+- Refer to other questions by topic, not by number. Numbers shift whenever a question is added, so "(Q40)" ends up pointing at the wrong one.
 - Place the question under the right difficulty header: `## Basic`, `## Intermediate`, or `## Advanced`.
 - Python for code samples, mermaid for diagrams.
 - The sketch block is optional. Leave it out unless a diagram genuinely helps (see below).

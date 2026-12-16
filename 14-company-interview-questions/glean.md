@@ -1,6 +1,6 @@
 # 🔎 Glean - AI Engineer Interview Questions
 
-> **Last reviewed: November 2026.** Based only on public information - official pages, engineering blogs, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
+> **Last reviewed: December 2026.** Based only on public information - official pages, engineering blogs, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
 
 ## TL;DR
 
@@ -326,6 +326,35 @@ This is the scope of Glean's AI Engineer, Quality and Post-Training role (Octobe
 
 </details>
 
+### 15. You can route each request with a prompted LLM or with a decision model that returns a probability per option. Design the router for an enterprise assistant, and say how you set the thresholds.
+
+<details><summary><b>Answer</b></summary>
+
+I would use a decision model for the routing call itself, a threshold with a fallback for uncertain cases, and replayed real tasks to decide which model each route deserves.
+
+**Why a decision model fits.** It scores a fixed list of options in one pass and writes no text. It cannot return an option that does not exist, there is no output to parse, and the probability gives you something to set a threshold on. Glean's December 2026 write-up reports median latency for ranking next-step suggestions falling from 4.67 to 0.67 seconds after such a switch, with timeouts dropping from 10.2% to 0.8%.
+
+**Where to route.** Not only at the front door. Glean describes a useful shape: a light path answers simple lookups (about a quarter of requests), while the rest begin work, gather context, and reach a decision point where a specialist model and reasoning level can take over with that context. By then you know much more than the prompt told you.
+
+**What each route gets.** Replay several thousand real tasks across model and effort combinations and judge them blind. Two findings from Glean's study are worth carrying into the discussion: a cheaper model with more reasoning effort came close to the frontier model on exhaustive analysis, and on one sales task set a model costing five times as much was no better.
+
+**Setting thresholds:**
+
+1. Label a few hundred requests per route, including hard negatives.
+2. Check calibration: of the cases scored 0.8, are about 80% right? If not, recalibrate before doing anything else.
+3. Price the errors. Sending a hard request to the weak path costs trust. Sending an easy one to the strong path costs money. Pick the threshold that minimises expected cost, per route.
+4. Keep a middle band that falls back to a safe default or a larger model.
+
+Thresholds belong to one model version. A new version of the decision model means recalibrating, so store threshold and version together and block upgrades that skip the step.
+
+**In production,** watch the share of traffic per route, the size of the uncertain band, and signs of regret such as rephrased questions or manual model switches. Send a small random share down the other path, or you will never learn what the router got wrong. Budget limits should step users down to a cheaper route visibly, not silently.
+
+**Privacy constraint.** If you cannot read customer data, labels have to come from internal usage, synthetic tasks and consenting customers, and per-tenant monitoring has to work on aggregates.
+
+**Follow-ups:** A new model beats everything on one route: how do you add it safely? How do you stop the router becoming a single point of failure? What would make you remove the router and use one model?
+
+</details>
+
 ## How to prepare
 
 **Repo directories, in priority order:**
@@ -347,6 +376,8 @@ This is the scope of Glean's AI Engineer, Quality and Post-Training role (Octobe
 5. Skim their public docs on search and connectors ([docs.glean.com](https://docs.glean.com)) so your design vocabulary matches their product's actual shape.
 
 ## Sources
+
+- Glean engineering: [auto routing](https://www.glean.com/blog/glean-auto-routing) (November 2026) and [decision models](https://www.glean.com/blog/decision-models-glean) (December 2026)
 
 - [Glean Greenhouse job board](https://job-boards.greenhouse.io/gleanwork) - live engineering/ML/FDE role titles (fetched July and November 2026)
 - [Founding Forward Deployed Engineer posting](https://job-boards.greenhouse.io/gleanwork/jobs/4651991005) - role requirements and the official "AI-focused exercise" statement

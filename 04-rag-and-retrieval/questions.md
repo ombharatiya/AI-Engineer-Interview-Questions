@@ -1,6 +1,6 @@
 # RAG & Retrieval - Interview Questions
 
-62 questions: 15 basic, 23 intermediate, 24 advanced.
+63 questions: 15 basic, 24 intermediate, 24 advanced.
 
 > **On the diagrams: drawing is optional.** Some answers include a small sketch you could
 > reproduce on a whiteboard or in a shared doc. You never have to draw anything to score well,
@@ -1023,9 +1023,52 @@ flowchart TD
 
 </details>
 
+### 39. Users upload Excel workbooks and ask questions about them. Your pipeline flattens sheets to text, chunks and embeds them, and the answers are poor and expensive. What do you build instead?
+
+<details><summary><b>Answer</b></summary>
+
+A workbook is a small program with a grid for a user interface, and flattening throws that away. Saved values survive but formulas do not. A number loses its row label, its column header and its units. And a large sheet turns into thousands of near-identical chunks that cost a lot to embed and match everything weakly.
+
+**Give the model tools to read the workbook, not chunks of it.**
+
+- An overview: sheet names, dimensions, headers, a few sample rows.
+- Read a cell range, with the option to show formulas.
+- Search cells, and count or aggregate values in code rather than in the model's head.
+
+The model looks at the overview, picks a sheet, finds the range and reads it. Citations become precise: file, sheet and cell range, which a user can check in seconds.
+
+**Keep it out of the main agent.** Raw cells fill a context quickly. A subagent on a smaller model, given only the workbook and read tools, returns an answer with its citations. Harvey published this design in December 2026. Its first version ran inside the main agent, beat vector search on quality, and cost about twice as much. The subagent version raised answer completeness by about 6% on spreadsheet questions and cut cost per query by about 7%.
+
+**The details that decide whether it works:**
+
+- **Bound everything.** Cap the output of each read and the number of turns, and leave an answer blank rather than guess when the cap is hit.
+- **Make handoff obvious.** If normal search still returns raw spreadsheet text, the main agent will answer from that and never call the subagent. Return a short pointer instead.
+- **Batch reads.** Many small sequential reads are slow. Parallel calls and range reads cut turns.
+- **Mind memory.** Declared ranges include huge numbers of blank cells. Skip them, and cap file size and worker memory.
+
+**When I would still embed.** For finding which of 10,000 workbooks is relevant, embed a generated description of each file: its sheets, headers and purpose. Retrieval finds the file and tools read it.
+
+**Evaluate** on questions split by type: single lookup, aggregation, formula explanation ("why is this number what it is?"), and cross-sheet. Score the cited range as well as the answer, because a right number from the wrong cell is luck.
+
+**Worth sketching.** Optional, but it makes the split between finding a file and reading it clear.
+
+```mermaid
+flowchart LR
+    Q["Question"] --> F["File search over<br/>workbook descriptions"]
+    F --> M["Main agent"]
+    M -->|"workbook and question"| S["Spreadsheet subagent<br/>smaller model"]
+    S --> O["Overview, search,<br/>read range tools"]
+    O --> S
+    S -->|"answer with sheet and cells"| M
+```
+
+**Follow-ups:** A question needs figures from 30 workbooks: what changes? How do you handle merged cells and two tables on one sheet? When would you load the workbook into SQL or a dataframe instead?
+
+</details>
+
 ## Advanced
 
-### 39. What is GraphRAG, and when is the knowledge-graph structure worth the complexity?
+### 40. What is GraphRAG, and when is the knowledge-graph structure worth the complexity?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1054,7 +1097,7 @@ flowchart TD
 
 </details>
 
-### 40. Compare single-shot RAG with agentic RAG. When does retrieval-as-a-tool win?
+### 41. Compare single-shot RAG with agentic RAG. When does retrieval-as-a-tool win?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1084,7 +1127,7 @@ flowchart TD
 
 </details>
 
-### 41. Your product has several distinct corpora - docs, tickets, code, CRM. How do you route queries?
+### 42. Your product has several distinct corpora - docs, tickets, code, CRM. How do you route queries?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1102,7 +1145,7 @@ Cross-cutting design points that score interview credit: per-corpus retrieval co
 
 </details>
 
-### 42. Design retrieval for a multi-tenant SaaS product where users have different document permissions.
+### 43. Design retrieval for a multi-tenant SaaS product where users have different document permissions.
 
 <details><summary><b>Answer</b></summary>
 
@@ -1133,7 +1176,7 @@ flowchart LR
 
 </details>
 
-### 43. What retrieval metrics would you track - recall@k, MRR, nDCG - and what does each actually tell you?
+### 44. What retrieval metrics would you track - recall@k, MRR, nDCG - and what does each actually tell you?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1153,7 +1196,7 @@ One trap to name: optimising precision-flavoured metrics can quietly hurt RAG - 
 
 </details>
 
-### 44. How do you evaluate the generation side of RAG - faithfulness, relevance, and citation quality?
+### 45. How do you evaluate the generation side of RAG - faithfulness, relevance, and citation quality?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1175,7 +1218,7 @@ Operationally: this suite is slower and costlier than retrieval metrics, so run 
 
 </details>
 
-### 45. How do you build a golden evaluation set for RAG without months of labelling?
+### 46. How do you build a golden evaluation set for RAG without months of labelling?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1195,7 +1238,7 @@ A useful golden set is (query → relevant chunk IDs → optionally a reference 
 
 </details>
 
-### 46. A user reports the RAG assistant gave a wrong answer. Walk me through your triage.
+### 47. A user reports the RAG assistant gave a wrong answer. Walk me through your triage.
 
 <details><summary><b>Answer</b></summary>
 
@@ -1227,7 +1270,7 @@ flowchart TD
 
 </details>
 
-### 47. What are the top failure modes of production RAG systems?
+### 48. What are the top failure modes of production RAG systems?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1249,7 +1292,7 @@ The meta-answer interviewers want: failures cluster in the *unglamorous* stages 
 
 </details>
 
-### 48. Break down the latency and cost budget of a RAG query. What do you optimise first?
+### 49. Break down the latency and cost budget of a RAG query. What do you optimise first?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1276,7 +1319,7 @@ For agentic RAG, multiply the generation line by the number of loop iterations -
 
 </details>
 
-### 49. What caching strategies apply to RAG systems, and what are the invalidation traps?
+### 50. What caching strategies apply to RAG systems, and what are the invalidation traps?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1311,7 +1354,7 @@ flowchart LR
 
 </details>
 
-### 50. "Long-context models made RAG obsolete." Argue both sides, then give your actual position.
+### 51. "Long-context models made RAG obsolete." Argue both sides, then give your actual position.
 
 <details><summary><b>Answer</b></summary>
 
@@ -1325,7 +1368,7 @@ flowchart LR
 
 </details>
 
-### 51. A better embedding model ships. You have 400M chunks indexed. Walk me through the migration.
+### 52. A better embedding model ships. You have 400M chunks indexed. Walk me through the migration.
 
 <details><summary><b>Answer</b></summary>
 
@@ -1361,7 +1404,7 @@ flowchart LR
 
 </details>
 
-### 52. When would you skip parsing entirely and retrieve over page images with a visual retriever like ColPali?
+### 53. When would you skip parsing entirely and retrieve over page images with a visual retriever like ColPali?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1381,7 +1424,7 @@ My actual position: it is a strong fit for visually complex, moderate-size corpo
 
 </details>
 
-### 53. Design a retrieval evaluation harness the team will actually use. What runs, when, and what blocks a merge?
+### 54. Design a retrieval evaluation harness the team will actually use. What runs, when, and what blocks a merge?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1409,7 +1452,7 @@ Start at 50 queries and grow. A small honest harness that runs beats a large one
 
 </details>
 
-### 54. You have thumbs-up/down and click logs from a live RAG product. How do you turn that into retrieval improvements?
+### 55. You have thumbs-up/down and click logs from a live RAG product. How do you turn that into retrieval improvements?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1435,7 +1478,7 @@ One guardrail: dwell time and clicks measure engagement, not correctness. A conf
 
 </details>
 
-### 55. Your index will not fit on one machine. How do you shard it, and what breaks?
+### 56. Your index will not fit on one machine. How do you shard it, and what breaks?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1475,7 +1518,7 @@ flowchart TD
 
 </details>
 
-### 56. Anyone can add documents to your corpus. How do you stop an attacker planting a document that hijacks the assistant?
+### 57. Anyone can add documents to your corpus. How do you stop an attacker planting a document that hijacks the assistant?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1511,7 +1554,7 @@ flowchart TD
 
 </details>
 
-### 57. You are exposing retrieval as a tool to an agent, over MCP. How does designing a tool interface differ from designing a retrieval API?
+### 58. You are exposing retrieval as a tool to an agent, over MCP. How does designing a tool interface differ from designing a retrieval API?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1549,7 +1592,7 @@ flowchart LR
 
 </details>
 
-### 58. Teams increasingly rerank with an LLM rather than a cross-encoder. How do pointwise, pairwise and listwise LLM reranking work, and when is the cost justified?
+### 59. Teams increasingly rerank with an LLM rather than a cross-encoder. How do pointwise, pairwise and listwise LLM reranking work, and when is the cost justified?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1575,7 +1618,7 @@ In an agentic loop the agent already reranks what it reads, so stacking a second
 
 </details>
 
-### 59. A teammate wants to delete the vector index and give the agent grep, file reads and keyword search instead, the way coding agents work. Where are they right, and where does it break outside code?
+### 60. A teammate wants to delete the vector index and give the agent grep, file reads and keyword search instead, the way coding agents work. Where are they right, and where does it break outside code?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1612,7 +1655,7 @@ flowchart TD
 
 </details>
 
-### 60. Your assistant must say "I don't know" when the corpus lacks the answer. How do you decide when to abstain, and how do you set the threshold?
+### 61. Your assistant must say "I don't know" when the corpus lacks the answer. How do you decide when to abstain, and how do you set the threshold?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1655,7 +1698,7 @@ flowchart LR
 
 </details>
 
-### 61. Your embedding provider ships a large and a small model that share one embedding space, so you can index with the large one and query with the small one. When is that worth doing, how do you verify the compatibility claim on your own corpus, and what does it change about the reindex-or-nothing rule for model migrations?
+### 62. Your embedding provider ships a large and a small model that share one embedding space, so you can index with the large one and query with the small one. When is that worth doing, how do you verify the compatibility claim on your own corpus, and what does it change about the reindex-or-nothing rule for model migrations?
 
 <details><summary><b>Answer</b></summary>
 
@@ -1691,7 +1734,7 @@ flowchart LR
 
 </details>
 
-### 62. Your agents work over a large enterprise document estate. When does chunked agentic RAG win, when does a browsable knowledge tree win, and when does a typed domain ontology win? Why can the ontology be both more accurate and cheaper per task, and what does it cost to build?
+### 63. Your agents work over a large enterprise document estate. When does chunked agentic RAG win, when does a browsable knowledge tree win, and when does a typed domain ontology win? Why can the ontology be both more accurate and cheaper per task, and what does it cost to build?
 
 <details><summary><b>Answer</b></summary>
 

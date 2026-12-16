@@ -1,6 +1,6 @@
 # 🍁 Cohere - AI Engineer Interview Questions
 
-> **Last reviewed: November 2026.** Based only on public information - official pages, engineering blogs, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
+> **Last reviewed: December 2026.** Based only on public information - official pages, engineering blogs, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
 
 ## TL;DR
 
@@ -8,7 +8,7 @@
 - The take-home is the load-bearing stage where it appears: publicly described as a multi-hour **applied problem close to real work** (build/analyse something, write it up), not a puzzle. Treat it like a short sprint - tests, a README, and honest tradeoff notes matter.
 - Interviews skew **applied and production-flavoured**: retrieval/RAG depth (they sell Embed and Rerank as standalone products), agentic workflows (their North platform), evaluation methodology, and serving models inside customer VPCs/on-prem. Pure LeetCode grinding is the wrong prep.
 - **Forward Deployed Engineer** loops (per a public first-hand write-up) feature a distinctive **system-design debugging round**: you get an architecture diagram plus a vague failure and must drive the investigation - ask for logs, metrics, traces, and reason about failure domains out loud.
-- **The company is getting bigger and more European.** Cohere signed a merger agreement with Germany's Aleph Alpha in September 2026 (pending regulatory clearance; dual Berlin and Toronto headquarters under the Cohere brand) and announced a proposed acquisition of the vulnerability-discovery start-up AISLE in October. Autumn 2026 launches (Embed 5, Rerank 5, North 2, Parse, confidential computing and open models on Model Vault) are fair game in retrieval and deployment rounds.
+- **The company is getting bigger and more European.** Cohere signed a merger agreement with Germany's Aleph Alpha in September 2026 (still pending regulatory clearance, with no closing announced by mid-December 2026; dual Berlin and Toronto headquarters under the Cohere brand) and announced a proposed acquisition of the vulnerability-discovery start-up AISLE in October. Autumn 2026 launches (Embed 5, Rerank 5, North 2, Parse, confidential computing and open models on Model Vault) are fair game in retrieval and deployment rounds.
 - Culture screen maps to their published values - **momentum, openness, autonomy** - and a remote-first, Toronto-anchored, globally dispersed org. Expect "why enterprise AI?" and evidence you can own ambiguous work end-to-end without hand-holding.
 
 ## Company context

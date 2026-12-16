@@ -1,12 +1,12 @@
 # 🧠 Zhipu AI - AI Engineer Interview Questions
 
-> **Last reviewed: November 2026.** Based only on public information - official pages, engineering blogs, technical reports, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
+> **Last reviewed: December 2026.** Based only on public information - official pages, engineering blogs, technical reports, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
 
 ## TL;DR
 
 - **Public detail on the interview loop is thin.** Zhipu AI does not publish a process skeleton, and there are few English-language candidate write-ups. The loop below is the typical shape for a research-driven Chinese LLM lab, clearly labelled as inference, anchored to their real job requirements (PhD or MS plus publications, strong Python/C++). Treat it as a map, not a contract.
 - Expect a research-heavy bar: their public postings ask for a track record at KDD, ICML, NeurIPS, ICLR, or ACL, and name pre-training, alignment, instruction tuning, RLHF, and evaluation as the actual work.
-- The technical centre of gravity is the **GLM lineage**: the autoregressive blank-infilling objective, the GLM-4.5 and GLM-5 series MoE architectures (GLM-5.3 and GLM-5.3-Flash are still the current open-weight releases as of November 2026; per the GLM-5 repository, GLM-5.3-Flash also adopts manifold-constrained hyper-connections (mHC) and a 30T-token multimodal pre-training corpus), sparse attention for long context, hybrid thinking / non-thinking reasoning with selectable effort levels, and their **ARC focus** (agentic, reasoning, coding). Know how their models actually work, not just the API surface.
+- The technical centre of gravity is the **GLM lineage**: the autoregressive blank-infilling objective, the GLM-4.5 and GLM-5 series MoE architectures (GLM-5.3 and GLM-5.3-Flash are still the newest GLM weights on Hugging Face as of December 2026, while GLM-5.4 is available through APIs, including on Mistral Cloud since 2 December; per the GLM-5 repository, GLM-5.3-Flash also adopts manifold-constrained hyper-connections (mHC) and a 30T-token multimodal pre-training corpus), sparse attention for long context, hybrid thinking / non-thinking reasoning with selectable effort levels, and their **ARC focus** (agentic, reasoning, coding). Know how their models actually work, not just the API surface.
 - **Agents are a first-class product line**, not a side project: AutoGLM (phone GUI agent) and CogAgent (vision-language GUI agent) mean long-horizon tool use, GUI grounding, and agentic RL are fair game.
 - Chinese big-tech and startup loops commonly include a written/online assessment (笔试) and several technical rounds; be ready to reason bilingually about tokenization, data, and evaluation for Chinese and English.
 

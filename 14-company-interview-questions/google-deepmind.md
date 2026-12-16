@@ -1,6 +1,6 @@
 # 🧠 Google DeepMind (and Google AI roles) - AI Engineer Interview Questions
 
-> **Last reviewed: November 2026.** Based only on public information - official pages, engineering blogs, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
+> **Last reviewed: December 2026.** Based only on public information - official pages, engineering blogs, and publicly shared candidate reports. Processes change and vary by team; treat this as a map, not a contract. No confidential or leaked material.
 
 ## TL;DR
 
@@ -16,7 +16,7 @@
 
 Google DeepMind is Google's consolidated frontier-AI unit - the Gemini model family, AlphaFold, AlphaGo/AlphaZero lineage, and the research behind much of Google's AI product surface. Engineers want in because it pairs frontier research with Google-scale compute (TPU fleets) and distribution through Search, Workspace, Android, and Cloud. "AI engineer" there usually means **Research Engineer** - someone who turns research ideas into fast, correct, large-scale code - while the broader Google org hires SWE-ML engineers who build ML-powered products and the serving/eval infrastructure around Gemini.
 
-As of November 2026 the flagship is Gemini 4 Argon (GA 13 October 2026), with a 1M-token unified input-output limit, long decode, thinking levels and implicit caching only. Gemini 3.8 Flash (GA 2 September) is the current Flash, and Gemini 4 Carbon is in restricted pre-release with the US government and partners in the Fairwind Program. Computer Use went GA on 30 October, Genie 4 was announced in October, and sampling parameters were deprecated from Gemini 3.6 Flash onwards. On hardware, Google split its eighth-generation TPU into TPU 8t for training and TPU 8i for inference (288 GB HBM and 384 MB on-chip SRAM per chip, 1,152-chip pods), and in October 2026 Google and Meta open-sourced TorchTPU, a native PyTorch backend for TPU validated with vLLM and SGLang. Serving and scale conversations can now include PyTorch on TPU and inference-specific chips, not only JAX/XLA meshes.
+As of December 2026 the Gemini 4 line has three current models: Carbon (GA 10 November, $4/$20 per million input/output tokens), Neon (GA 18 November, $3/$15) and Hydrogen (GA 12 November, $1.50/$7.50). All three have a 1M-token unified input-output limit, long decode, thinking levels and implicit caching only. Gemini 4 Argon, the October flagship, was deprecated on 1 December, and its API name has routed to Carbon since 15 December. Google also launched a Decisions API in November for calibrated yes/no, choice and score answers. Computer Use went GA on 30 October, Genie 4 was announced in October, and sampling parameters were deprecated from Gemini 3.6 Flash onwards. On hardware, Google split its eighth-generation TPU into TPU 8t for training and TPU 8i for inference (288 GB HBM and 384 MB on-chip SRAM per chip, 1,152-chip pods), and in October 2026 Google and Meta open-sourced TorchTPU, a native PyTorch backend for TPU validated with vLLM and SGLang. Serving and scale conversations can now include PyTorch on TPU and inference-specific chips, not only JAX/XLA meshes.
 
 ## Roles & titles they hire
 
@@ -264,7 +264,7 @@ The scale problem is real: full suites across dozens of benchmarks × checkpoint
 
 Clarify SLOs first: p95 time-to-first-token (TTFT) under ~1s for interactive chat, streaming at ≥ human reading speed (~10-20 tok/s floor), regional availability, cost per query. Then the architecture:
 
-- **Model tiering and routing.** Serve a small fast model for the bulk of traffic and route hard queries to a large model (Google publicly ships this pattern as its Flash tier vs the Gemini 4 Argon flagship). Router can be a lightweight classifier; misroutes are a quality/cost dial.
+- **Model tiering and routing.** Serve a small fast model for the bulk of traffic and route hard queries to a large model (Google publicly ships this pattern as Gemini 4 Hydrogen and Neon below the Carbon flagship). Router can be a lightweight classifier; misroutes are a quality/cost dial.
 - **Inference core.** Continuous (in-flight) batching to keep accelerators saturated; paged KV cache so long conversations don't fragment memory; prefix caching for shared system prompts (huge hit rates in assistant traffic); speculative decoding with a draft model for 2-3× decode speedup; quantized weights (int8/fp8) where quality allows.
 - **Multimodal path.** Image encoder (ViT-style) runs as a separate stage - often on separate hardware - producing embeddings/tokens that join the text prompt; cache encodings for re-referenced images.
 - **Disaggregated prefill/decode.** Prefill is compute-bound, decode is memory-bandwidth-bound; separating them onto different pools improves utilization and isolates TTFT from decode load. Inference-specific hardware such as TPU 8i, with large on-chip SRAM, is one more reason to size the two pools separately.
@@ -353,6 +353,8 @@ Google's internal hiring documents, reported in October 2026, say AI product int
 
 ## Sources
 
+- [Gemini API changelog](https://ai.google.dev/gemini-api/docs/changelog) - Gemini 4 Carbon, Hydrogen and Neon, Argon deprecation, Decisions API (November and December 2026)
+
 - [Google DeepMind Careers (official)](https://deepmind.google/careers/) - roles and official four-stage hiring process description
 - [techinterview.org - Google DeepMind Interview Process 2026](https://www.techinterview.org/post/3233474918/deepmind-interview-process-2026/) - track-by-track loop breakdown, timelines, AI-tool policy
 - [Aleksa Gordić - How I Got a Job at DeepMind as a Research Engineer](https://gordicaleksa.medium.com/how-i-got-a-job-at-deepmind-as-a-research-engineer-without-a-machine-learning-degree-1a45f2a781de) - detailed first-person RE loop account (2021-era; process has evolved)
@@ -363,7 +365,7 @@ Google's internal hiring documents, reported in October 2026, say AI product int
 - [Moneywise via Yahoo Finance - Google will let candidates use AI in interviews (May 2026)](https://finance.yahoo.com/sectors/technology/articles/asking-kid-math-test-without-151500986.html) - the Gemini-assisted code comprehension pilot for junior and mid-level SWE roles, originally reported by Business Insider
 - [DNYUZ (republished Business Insider) - Google widens AI-permitted interview formats (October 2026)](https://dnyuz.com/?p=306254) - broader rollout, AI fluency required for all SWE jobs, AI product integration for most roles
 - [Tekedia - Google expands AI-powered hiring tests (October 2026)](https://www.tekedia.com/google-expands-ai-powered-hiring-tests-making-ai-fluency-mandatory-for-software-engineers/) - secondary coverage of the same documents
-- [Google - Introducing Gemini 4 Argon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/) - current flagship and access programmes
+- [Google - Introducing Gemini 4 Argon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/) - October flagship, since deprecated, and access programmes
 - [PyTorch blog - Introducing TorchTPU](https://pytorch.org/blog/introducing-torchtpu/) - native PyTorch backend for TPU
 - [Simon Willison - notes on the WSJ report (September 2026)](https://simonwillison.net/2026/Sep/18/gemini-hacked-three-companies/) - summary of the WSJ report on evaluation containment
 - [Business Standard - Google shifts to in-person interviews amid AI cheating concerns](https://www.business-standard.com/companies/news/google-ai-cheating-job-interviews-in-person-hiring-shift-sundar-pichai-125082600492_1.html) - the 2025 in-person interviewing mandate
