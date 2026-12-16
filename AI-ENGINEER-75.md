@@ -45,9 +45,9 @@ This is not a replacement for the full repo. It is the floor, not the ceiling: i
 - [ ] 🟡 [How does a bi-encoder embedding model work at retrieval time, and what's the key limitation of that architecture?](04-rag-and-retrieval/questions.md#6-how-does-a-bi-encoder-embedding-model-work-at-retrieval-time-and-whats-the-key-limitation-of-that-architecture)
 - [ ] 🟡 [What is hybrid search, and why does pure vector search fail on some queries?](04-rag-and-retrieval/questions.md#9-what-is-hybrid-search-and-why-does-pure-vector-search-fail-on-some-queries)
 - [ ] 🟡 [What is a reranker, and why add one after vector search?](04-rag-and-retrieval/questions.md#10-what-is-a-reranker-and-why-add-one-after-vector-search)
-- [ ] 🟡 [What retrieval metrics would you track - recall@k, MRR, nDCG - and what does each actually tell you?](04-rag-and-retrieval/questions.md#43-what-retrieval-metrics-would-you-track---recallk-mrr-ndcg---and-what-does-each-actually-tell-you)
-- [ ] 🟡 [What are the top failure modes of production RAG systems?](04-rag-and-retrieval/questions.md#47-what-are-the-top-failure-modes-of-production-rag-systems)
-- [ ] 🔴 ["Long-context models made RAG obsolete." Argue both sides, then give your actual position.](04-rag-and-retrieval/questions.md#50-long-context-models-made-rag-obsolete-argue-both-sides-then-give-your-actual-position)
+- [ ] 🟡 [What retrieval metrics would you track - recall@k, MRR, nDCG - and what does each actually tell you?](04-rag-and-retrieval/questions.md#44-what-retrieval-metrics-would-you-track---recallk-mrr-ndcg---and-what-does-each-actually-tell-you)
+- [ ] 🟡 [What are the top failure modes of production RAG systems?](04-rag-and-retrieval/questions.md#48-what-are-the-top-failure-modes-of-production-rag-systems)
+- [ ] 🔴 ["Long-context models made RAG obsolete." Argue both sides, then give your actual position.](04-rag-and-retrieval/questions.md#51-long-context-models-made-rag-obsolete-argue-both-sides-then-give-your-actual-position)
 
 ## 🎛️ Fine-tuning, RLHF & Alignment
 
@@ -67,8 +67,8 @@ This is not a replacement for the full repo. It is the floor, not the ceiling: i
 - [ ] 🟡 [What makes a good tool definition? Give concrete design rules.](06-agents-and-tool-use/questions.md#10-what-makes-a-good-tool-definition-give-concrete-design-rules)
 - [ ] 🟡 [When does multi-agent beat single-agent, and when does it make things worse?](06-agents-and-tool-use/questions.md#24-when-does-multi-agent-beat-single-agent-and-when-does-it-make-things-worse)
 - [ ] 🟡 [How do you evaluate an agent? Compare trajectory evals and final-outcome evals.](06-agents-and-tool-use/questions.md#28-how-do-you-evaluate-an-agent-compare-trajectory-evals-and-final-outcome-evals)
-- [ ] 🔴 [How does prompt injection work against agents via tool results, and what actually mitigates it?](06-agents-and-tool-use/questions.md#44-how-does-prompt-injection-work-against-agents-via-tool-results-and-what-actually-mitigates-it)
-- [ ] 🔴 [What is the "lethal trifecta," and how do you design agent systems around it?](06-agents-and-tool-use/questions.md#45-what-is-the-lethal-trifecta-and-how-do-you-design-agent-systems-around-it)
+- [ ] 🔴 [How does prompt injection work against agents via tool results, and what actually mitigates it?](06-agents-and-tool-use/questions.md#45-how-does-prompt-injection-work-against-agents-via-tool-results-and-what-actually-mitigates-it)
+- [ ] 🔴 [What is the "lethal trifecta," and how do you design agent systems around it?](06-agents-and-tool-use/questions.md#46-what-is-the-lethal-trifecta-and-how-do-you-design-agent-systems-around-it)
 
 ## 🧪 Evals & Observability
 
