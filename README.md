@@ -89,7 +89,7 @@ If you can clear all 75, you are ready for most AI engineering loops. If you can
 | Not an "AI Engineer" title | Start from your [role guide](#role-guides) instead | Role-calibrated study map |
 | Loop booked, want real feedback | Do one [mock interview](https://enginebogie.com/u/om) with an experienced interviewer before the real thing | Honest scoring on where you lose points |
 
-**Essential shortcuts:** [The AI Engineer 75](AI-ENGINEER-75.md) · [Glossary](GLOSSARY.md) · [Mock interview kit](13-interview-process-and-behavioral/mock-interview-kit.md) · [Night-before cheat sheet](CHEATSHEET.md) · [Study plans](STUDY_PLAN.md) · [Curated papers and courses](resources/README.md) · [aidaddy.tech](https://aidaddy.tech), the companion site for AI system design and interview prep
+**Essential shortcuts:** [The AI Engineer 75](AI-ENGINEER-75.md) · [Glossary](GLOSSARY.md) · [Mock interview kit](13-interview-process-and-behavioral/mock-interview-kit.md) · [Night-before cheat sheet](CHEATSHEET.md) · [Study plans](STUDY_PLAN.md) · [Curated papers and courses](resources/README.md) · [aidaddy.tech](https://aidaddy.tech), the companion site for AI system design and interview prep · [aievals.co](https://www.aievals.co), the maintainer's site on evals
 
 ## 🧑‍🏫 Practise with a real interviewer
 
@@ -180,6 +180,8 @@ Each topic has a crash-course primer (`README.md`) and a full question bank with
 | 11 | [AI System Design](11-ai-system-design/) | 10 case studies | A reusable answer framework plus eight worked case studies |
 | 12 | [Coding Challenges](12-coding-challenges/) | 19 challenges | Implement attention, BPE, sampling, KV cache, an agent loop, and more, from scratch |
 | 13 | [Interview Process & Behavioral](13-interview-process-and-behavioral/) | 45 | Loop anatomy by company type, take-homes, portfolio projects, AI-specific behavioural questions |
+
+**Weak on evals?** Start with topic 07. [AI Evals](https://www.aievals.co), by the maintainer of this repo, goes further on [error analysis](https://www.aievals.co/learn/error-analysis), [LLM judges](https://www.aievals.co/learn/llm-as-judge), [RAG evals](https://www.aievals.co/learn/rag-evals) and [agent evals](https://www.aievals.co/learn/agentic-evals). Most chapters there need a free account.
 
 ## System design case studies
 
